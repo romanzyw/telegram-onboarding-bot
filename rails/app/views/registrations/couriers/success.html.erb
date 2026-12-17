@@ -1,0 +1,15 @@
+<h1>Vielen Dank für Ihre Registrierung!</h1>
+
+<p>
+  Vielen Dank für Ihre Registrierung bei Online-vor-Ort! Klicken Sie auf
+  die Schaltfläche, um unseren Kurier-Telegram-Bot zu öffnen und die
+  nächsten Schritte zu besprechen.
+</p>
+
+<%# One deep-link format for everything: start=indeed_<token>.
+    The bot reads "indeed" as the source and the rest as the registration token. %>
+<%= link_to "Weiter zu unserem Kurier-Telegram-Bot",
+      "https://t.me/#{Rails.application.credentials.telegram_courier_bot_username}?start=indeed_#{@courier.telegram_start_token}",
+      class: "telegram-cta-button",
+      target: "_blank",
+      rel: "noopener" %>

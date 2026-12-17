@@ -1,0 +1,16 @@
+[
+  {"name": "EDEKA Buch",              "street": "An d. Taunuseisenbahn 7",     "plz": "65795", "city": "Hattersheim am Main"},
+  {"name": "EDEKA Dörflinger",        "street": "Keltergasse 11",              "plz": "89073", "city": "Ulm"},
+  {"name": "E-Center Culinara",       "street": "Austraße 18",                 "plz": "78056", "city": "Villingen-Schwenningen"},
+  {"name": "Chinoncenter Buch GmbH",  "street": "Chinonpl. 6",                 "plz": "65719", "city": "Hofheim am Taunus"},
+  {"name": "EDEKA Dörflinger Center", "street": "Einsteinstraße 58",           "plz": "89077", "city": "Ulm"},
+  {"name": "REWE Markt Kramer oHG",   "street": "Lindenstraße 42",             "plz": "35781", "city": "Weilburg"},
+  {"name": "EDEKA Kaltenberg",        "street": "Am Laach 3",                  "plz": "56253", "city": "Treis-Karden"},
+  {"name": "E-Center Maier Culinara", "street": "Nägelesgrabenstraße 18-20",   "plz": "78628", "city": "Rottweil"},
+  {"name": "EDEKA Pessios",           "street": "Edmund-Heusinger-Straße 19",  "plz": "65307", "city": "Bad Schwalbach"},
+  {"name": "REWE Markus Brzezina OHG","street": "Georg-Rückert-Straße 3",      "plz": "55218", "city": "Ingelheim am Rhein"},
+  {"name": "REWE Funk",               "street": "Großmannswiese 2A",           "plz": "65594", "city": "Runkel"},
+  {"name": "Cicorella Alimentari",    "street": "Kramgasse 3",                 "plz": "89073", "city": "Ulm"},
+  {"name": "EDEKA Fitterer",          "street": "Beuerner Str. 12",            "plz": "76534", "city": "Baden-Baden-Lichtental"},
+  {"name": "Edeka Ziegler",           "street": "August-Horch-Straße 2a",      "plz": "56759", "city": "Kaisersesch"}
+]

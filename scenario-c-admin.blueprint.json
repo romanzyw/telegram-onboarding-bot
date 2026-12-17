@@ -1,0 +1,1351 @@
+{
+  "name": "OvO - Admin Bot (Scenario C)",
+  "flow": [
+    {
+      "id": 1,
+      "module": "telegram:WatchUpdates",
+      "version": 1,
+      "mapper": {},
+      "parameters": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "mapper": null,
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0
+        }
+      },
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 3,
+              "module": "telegram:SendReplyMessage",
+              "version": 1,
+              "parameters": {
+                "__IMTCONN__": 12469902
+              },
+              "mapper": {
+                "chatId": "{{1.message.chat.id}}",
+                "text": "🔒 Kandidatendaten gebe ich nur im privaten Chat heraus. Bitte schreiben Sie mir direkt."
+              },
+              "metadata": {
+                "designer": {
+                  "x": 600,
+                  "y": -300
+                }
+              },
+              "filter": {
+                "name": "Befehl in einer Gruppe",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{1.message.chat.type}}",
+                      "o": "text:notequal",
+                      "b": "private"
+                    },
+                    {
+                      "a": "{{1.message.text}}",
+                      "o": "text:startwith",
+                      "b": "/"
+                    }
+                  ]
+                ]
+              },
+              "onerror": [
+                {
+                  "id": 40,
+                  "module": "builtin:Ignore",
+                  "version": 1,
+                  "parameters": {},
+                  "mapper": null,
+                  "metadata": {
+                    "designer": {
+                      "x": 600,
+                      "y": -150
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 4,
+              "module": "datastore:GetRecord",
+              "version": 1,
+              "parameters": {
+                "datastore": 237010
+              },
+              "filter": {
+                "name": "Private Textnachricht",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{1.message.chat.type}}",
+                      "o": "text:equal",
+                      "b": "private"
+                    },
+                    {
+                      "a": "{{1.message.text}}",
+                      "o": "exist"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "key": "admin_{{1.message.from.id}}"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 600,
+                  "y": 300
+                }
+              },
+              "onerror": [
+                {
+                  "id": 41,
+                  "module": "builtin:Ignore",
+                  "version": 1,
+                  "parameters": {},
+                  "mapper": null,
+                  "metadata": {
+                    "designer": {
+                      "x": 600,
+                      "y": 600
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": 5,
+              "module": "builtin:BasicRouter",
+              "version": 1,
+              "mapper": null,
+              "metadata": {
+                "designer": {
+                  "x": 900,
+                  "y": 300
+                }
+              },
+              "routes": [
+                {
+                  "flow": [
+                    {
+                      "id": 6,
+                      "module": "telegram:SendReplyMessage",
+                      "version": 1,
+                      "parameters": {
+                        "__IMTCONN__": 12469902
+                      },
+                      "mapper": {
+                        "chatId": "{{1.message.chat.id}}",
+                        "text": "⛔ Kein Zugriff. Dieser Bot ist nur für das OvO-Team.\nIhre Telegram-ID: {{1.message.from.id}}\nWenn Sie zum Team gehören, geben Sie diese ID bitte an die verantwortliche Person weiter."
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 1200,
+                          "y": -600
+                        }
+                      },
+                      "filter": {
+                        "name": "Nicht freigeschaltet",
+                        "conditions": [
+                          [
+                            {
+                              "a": "{{4.record_type}}",
+                              "o": "text:notequal",
+                              "b": "admin"
+                            }
+                          ]
+                        ]
+                      },
+                      "onerror": [
+                        {
+                          "id": 42,
+                          "module": "builtin:Ignore",
+                          "version": 1,
+                          "parameters": {},
+                          "mapper": null,
+                          "metadata": {
+                            "designer": {
+                              "x": 1200,
+                              "y": -450
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": 7,
+                      "module": "telegram:SendReplyMessage",
+                      "version": 1,
+                      "parameters": {
+                        "__IMTCONN__": 12469902
+                      },
+                      "mapper": {
+                        "chatId": "TEAM_CHAT_ID_HIER_EINTRAGEN",
+                        "text": "⚠️ Abgelehnter Zugriff auf den Admin-Bot\nName: {{1.message.from.first_name}} {{1.message.from.last_name}} · @{{ifempty(1.message.from.username; \"–\")}}\nTelegram-ID: {{1.message.from.id}}\nNachricht: {{substring(1.message.text; 0; 60)}}\nFreischalten: im Data Store den Datensatz admin_{{1.message.from.id}} mit record_type = admin anlegen."
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 1500,
+                          "y": -600
+                        }
+                      },
+                      "onerror": [
+                        {
+                          "id": 43,
+                          "module": "builtin:Ignore",
+                          "version": 1,
+                          "parameters": {},
+                          "mapper": null,
+                          "metadata": {
+                            "designer": {
+                              "x": 1500,
+                              "y": -450
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "flow": [
+                    {
+                      "id": 8,
+                      "module": "telegram:SendReplyMessage",
+                      "version": 1,
+                      "parameters": {
+                        "__IMTCONN__": 12469902
+                      },
+                      "mapper": {
+                        "chatId": "{{1.message.chat.id}}",
+                        "text": "🛠 OvO Kurier-Admin: Befehle\n/pending: Kandidaten, die Hilfe vom Team brauchen\n/testdrive: Kandidaten, die auf einen Probetermin warten\n/status <Telegram-ID>: aktuelle Stufe\n/candidate <Telegram-ID>: alle gespeicherten Daten\n/history <Telegram-ID>: Gesprächsverlauf\n/done <Telegram-ID>: Fall erledigt, Hilfe-Markierung entfernen\n/termin <Telegram-ID> <Datum, Uhrzeit, Standort>: Probelieferung bestätigen. Der Kandidat bekommt automatisch eine Nachricht.\n\nDie Telegram-ID steht in jeder Team-Benachrichtigung."
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 1200,
+                          "y": 0
+                        }
+                      },
+                      "filter": {
+                        "name": "Hilfe / unbekannter Befehl",
+                        "conditions": [
+                          [
+                            {
+                              "a": "{{4.record_type}}",
+                              "o": "text:equal",
+                              "b": "admin"
+                            },
+                            {
+                              "a": "{{1.message.text}}",
+                              "o": "text:startwith",
+                              "b": "/help"
+                            }
+                          ],
+                          [
+                            {
+                              "a": "{{4.record_type}}",
+                              "o": "text:equal",
+                              "b": "admin"
+                            },
+                            {
+                              "a": "{{1.message.text}}",
+                              "o": "text:startwith",
+                              "b": "/start"
+                            }
+                          ],
+                          [
+                            {
+                              "a": "{{4.record_type}}",
+                              "o": "text:equal",
+                              "b": "admin"
+                            },
+                            {
+                              "a": "{{1.message.text}}",
+                              "o": "text:notstartwith",
+                              "b": "/help"
+                            },
+                            {
+                              "a": "{{1.message.text}}",
+                              "o": "text:notstartwith",
+                              "b": "/start"
+                            },
+                            {
+                              "a": "{{1.message.text}}",
+                              "o": "text:notstartwith",
+                              "b": "/status"
+                            },
+                            {
+                              "a": "{{1.message.text}}",
+                              "o": "text:notstartwith",
+                              "b": "/candidate"
+                            },
+                            {
+                              "a": "{{1.message.text}}",
+                              "o": "text:notstartwith",
+                              "b": "/history"
+                            },
+                            {
+                              "a": "{{1.message.text}}",
+                              "o": "text:notstartwith",
+                              "b": "/done"
+                            },
+                            {
+                              "a": "{{1.message.text}}",
+                              "o": "text:notstartwith",
+                              "b": "/termin"
+                            },
+                            {
+                              "a": "{{1.message.text}}",
+                              "o": "text:notstartwith",
+                              "b": "/pending"
+                            },
+                            {
+                              "a": "{{1.message.text}}",
+                              "o": "text:notstartwith",
+                              "b": "/testdrive"
+                            }
+                          ],
+                          [
+                            {
+                              "a": "{{4.record_type}}",
+                              "o": "text:equal",
+                              "b": "admin"
+                            },
+                            {
+                              "a": "{{1.message.text}}",
+                              "o": "text:startwith",
+                              "b": "/status"
+                            },
+                            {
+                              "a": "{{replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /\\s[\\s\\S]*$/; emptystring)}}",
+                              "o": "notexist"
+                            }
+                          ],
+                          [
+                            {
+                              "a": "{{4.record_type}}",
+                              "o": "text:equal",
+                              "b": "admin"
+                            },
+                            {
+                              "a": "{{1.message.text}}",
+                              "o": "text:startwith",
+                              "b": "/candidate"
+                            },
+                            {
+                              "a": "{{replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /\\s[\\s\\S]*$/; emptystring)}}",
+                              "o": "notexist"
+                            }
+                          ],
+                          [
+                            {
+                              "a": "{{4.record_type}}",
+                              "o": "text:equal",
+                              "b": "admin"
+                            },
+                            {
+                              "a": "{{1.message.text}}",
+                              "o": "text:startwith",
+                              "b": "/history"
+                            },
+                            {
+                              "a": "{{replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /\\s[\\s\\S]*$/; emptystring)}}",
+                              "o": "notexist"
+                            }
+                          ],
+                          [
+                            {
+                              "a": "{{4.record_type}}",
+                              "o": "text:equal",
+                              "b": "admin"
+                            },
+                            {
+                              "a": "{{1.message.text}}",
+                              "o": "text:startwith",
+                              "b": "/done"
+                            },
+                            {
+                              "a": "{{replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /\\s[\\s\\S]*$/; emptystring)}}",
+                              "o": "notexist"
+                            }
+                          ],
+                          [
+                            {
+                              "a": "{{4.record_type}}",
+                              "o": "text:equal",
+                              "b": "admin"
+                            },
+                            {
+                              "a": "{{1.message.text}}",
+                              "o": "text:startwith",
+                              "b": "/termin"
+                            },
+                            {
+                              "a": "{{replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /\\s[\\s\\S]*$/; emptystring)}}",
+                              "o": "notexist"
+                            }
+                          ],
+                          [
+                            {
+                              "a": "{{4.record_type}}",
+                              "o": "text:equal",
+                              "b": "admin"
+                            },
+                            {
+                              "a": "{{1.message.text}}",
+                              "o": "text:startwith",
+                              "b": "/termin"
+                            },
+                            {
+                              "a": "{{trim(replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /^\\S+/; emptystring))}}",
+                              "o": "notexist"
+                            }
+                          ]
+                        ]
+                      },
+                      "onerror": [
+                        {
+                          "id": 44,
+                          "module": "builtin:Ignore",
+                          "version": 1,
+                          "parameters": {},
+                          "mapper": null,
+                          "metadata": {
+                            "designer": {
+                              "x": 1200,
+                              "y": 150
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "flow": [
+                    {
+                      "id": 9,
+                      "module": "datastore:GetRecord",
+                      "version": 1,
+                      "parameters": {
+                        "datastore": 237010
+                      },
+                      "filter": {
+                        "name": "Befehl mit Telegram-ID",
+                        "conditions": [
+                          [
+                            {
+                              "a": "{{4.record_type}}",
+                              "o": "text:equal",
+                              "b": "admin"
+                            },
+                            {
+                              "a": "{{1.message.text}}",
+                              "o": "text:startwith",
+                              "b": "/status"
+                            },
+                            {
+                              "a": "{{replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /\\s[\\s\\S]*$/; emptystring)}}",
+                              "o": "exist"
+                            }
+                          ],
+                          [
+                            {
+                              "a": "{{4.record_type}}",
+                              "o": "text:equal",
+                              "b": "admin"
+                            },
+                            {
+                              "a": "{{1.message.text}}",
+                              "o": "text:startwith",
+                              "b": "/candidate"
+                            },
+                            {
+                              "a": "{{replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /\\s[\\s\\S]*$/; emptystring)}}",
+                              "o": "exist"
+                            }
+                          ],
+                          [
+                            {
+                              "a": "{{4.record_type}}",
+                              "o": "text:equal",
+                              "b": "admin"
+                            },
+                            {
+                              "a": "{{1.message.text}}",
+                              "o": "text:startwith",
+                              "b": "/history"
+                            },
+                            {
+                              "a": "{{replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /\\s[\\s\\S]*$/; emptystring)}}",
+                              "o": "exist"
+                            }
+                          ],
+                          [
+                            {
+                              "a": "{{4.record_type}}",
+                              "o": "text:equal",
+                              "b": "admin"
+                            },
+                            {
+                              "a": "{{1.message.text}}",
+                              "o": "text:startwith",
+                              "b": "/done"
+                            },
+                            {
+                              "a": "{{replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /\\s[\\s\\S]*$/; emptystring)}}",
+                              "o": "exist"
+                            }
+                          ],
+                          [
+                            {
+                              "a": "{{4.record_type}}",
+                              "o": "text:equal",
+                              "b": "admin"
+                            },
+                            {
+                              "a": "{{1.message.text}}",
+                              "o": "text:startwith",
+                              "b": "/termin"
+                            },
+                            {
+                              "a": "{{replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /\\s[\\s\\S]*$/; emptystring)}}",
+                              "o": "exist"
+                            }
+                          ]
+                        ]
+                      },
+                      "mapper": {
+                        "key": "{{replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /\\s[\\s\\S]*$/; emptystring)}}"
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 1200,
+                          "y": 300
+                        }
+                      },
+                      "onerror": [
+                        {
+                          "id": 45,
+                          "module": "builtin:Ignore",
+                          "version": 1,
+                          "parameters": {},
+                          "mapper": null,
+                          "metadata": {
+                            "designer": {
+                              "x": 1200,
+                              "y": 600
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": 10,
+                      "module": "builtin:BasicRouter",
+                      "version": 1,
+                      "mapper": null,
+                      "metadata": {
+                        "designer": {
+                          "x": 1500,
+                          "y": 300
+                        }
+                      },
+                      "routes": [
+                        {
+                          "flow": [
+                            {
+                              "id": 11,
+                              "module": "telegram:SendReplyMessage",
+                              "version": 1,
+                              "parameters": {
+                                "__IMTCONN__": 12469902
+                              },
+                              "mapper": {
+                                "chatId": "{{1.message.chat.id}}",
+                                "text": "❓ Kein Kandidat mit der Telegram-ID {{replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /\\s[\\s\\S]*$/; emptystring)}} gefunden."
+                              },
+                              "metadata": {
+                                "designer": {
+                                  "x": 1800,
+                                  "y": -300
+                                }
+                              },
+                              "filter": {
+                                "name": "Nicht gefunden",
+                                "conditions": [
+                                  [
+                                    {
+                                      "a": "{{9.record_type}}",
+                                      "o": "text:notequal",
+                                      "b": "candidate"
+                                    }
+                                  ]
+                                ]
+                              },
+                              "onerror": [
+                                {
+                                  "id": 46,
+                                  "module": "builtin:Ignore",
+                                  "version": 1,
+                                  "parameters": {},
+                                  "mapper": null,
+                                  "metadata": {
+                                    "designer": {
+                                      "x": 1800,
+                                      "y": -150
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "flow": [
+                            {
+                              "id": 12,
+                              "module": "telegram:SendReplyMessage",
+                              "version": 1,
+                              "parameters": {
+                                "__IMTCONN__": 12469902
+                              },
+                              "mapper": {
+                                "chatId": "{{1.message.chat.id}}",
+                                "text": "👤 {{9.first_name}} {{9.last_name}} · Telegram-ID {{replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /\\s[\\s\\S]*$/; emptystring)}}\nStufe: {{switch(9.stage; \"awaiting_plz\"; \"wartet auf PLZ\"; \"store_selection\"; \"PLZ angegeben, wählt Standort\"; \"registration\"; \"Standort gewählt, Registrierung offen\"; \"app_setup\"; \"Registrierung gemeldet, App-Installation offen\"; \"availability\"; \"App installiert, Verfügbarkeit offen\"; \"handover\"; \"bereit für Probelieferung\"; \"no_store\"; \"kein passender Standort\"; \"not_interested\"; \"kein Interesse\"; ifempty(9.stage; \"unbekannt\"))}}\nHilfe nötig: {{if(9.needs_human_support = true; \"ja\"; if(9.needs_human_support = false; \"nein\"; \"unbekannt\"))}}\nGrund: {{ifempty(9.human_reason; \"–\")}}\nLetzter Kontakt: {{formatDate(9.last_contact_at; \"DD.MM.YYYY HH:mm\"; \"Europe/Berlin\")}}\nMehr: /candidate {{replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /\\s[\\s\\S]*$/; emptystring)}} · /history {{replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /\\s[\\s\\S]*$/; emptystring)}}"
+                              },
+                              "metadata": {
+                                "designer": {
+                                  "x": 1800,
+                                  "y": 0
+                                }
+                              },
+                              "filter": {
+                                "name": "/status",
+                                "conditions": [
+                                  [
+                                    {
+                                      "a": "{{9.record_type}}",
+                                      "o": "text:equal",
+                                      "b": "candidate"
+                                    },
+                                    {
+                                      "a": "{{1.message.text}}",
+                                      "o": "text:startwith",
+                                      "b": "/status"
+                                    }
+                                  ]
+                                ]
+                              },
+                              "onerror": [
+                                {
+                                  "id": 47,
+                                  "module": "builtin:Ignore",
+                                  "version": 1,
+                                  "parameters": {},
+                                  "mapper": null,
+                                  "metadata": {
+                                    "designer": {
+                                      "x": 1800,
+                                      "y": 150
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "flow": [
+                            {
+                              "id": 13,
+                              "module": "telegram:SendReplyMessage",
+                              "version": 1,
+                              "parameters": {
+                                "__IMTCONN__": 12469902
+                              },
+                              "mapper": {
+                                "chatId": "{{1.message.chat.id}}",
+                                "text": "👤 {{9.first_name}} {{9.last_name}} · Telegram-ID {{replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /\\s[\\s\\S]*$/; emptystring)}}\nQuelle: {{ifempty(9.source; \"–\")}} · Registrierungs-ID: {{ifempty(9.registration_id; \"–\")}}\nStufe: {{switch(9.stage; \"awaiting_plz\"; \"wartet auf PLZ\"; \"store_selection\"; \"PLZ angegeben, wählt Standort\"; \"registration\"; \"Standort gewählt, Registrierung offen\"; \"app_setup\"; \"Registrierung gemeldet, App-Installation offen\"; \"availability\"; \"App installiert, Verfügbarkeit offen\"; \"handover\"; \"bereit für Probelieferung\"; \"no_store\"; \"kein passender Standort\"; \"not_interested\"; \"kein Interesse\"; ifempty(9.stage; \"unbekannt\"))}}\nPLZ: {{ifempty(9.plz; \"–\")}}\nStandort: {{ifempty(9.selected_store; \"–\")}} · bestätigt: {{if(9.store_confirmed = true; \"ja\"; if(9.store_confirmed = false; \"nein\"; \"unbekannt\"))}}\nRegistrierung: {{ifempty(9.registration_status; \"–\")}} · App installiert: {{if(9.app_installed = true; \"ja\"; if(9.app_installed = false; \"nein\"; \"unbekannt\"))}}\nVerfügbarkeit: {{ifempty(9.availability; \"–\")}}\nProbelieferung: {{ifempty(9.test_drive_status; \"–\")}}\nTelefon: {{ifempty(9.phone; \"–\")}} · E-Mail: {{ifempty(9.email; \"–\")}}\nHilfe nötig: {{if(9.needs_human_support = true; \"ja\"; if(9.needs_human_support = false; \"nein\"; \"unbekannt\"))}} · Grund: {{ifempty(9.human_reason; \"–\")}}\nLetzter Kontakt: {{formatDate(9.last_contact_at; \"DD.MM.YYYY HH:mm\"; \"Europe/Berlin\")}}\nAngaben stammen vom Kandidaten und sind nicht technisch geprüft."
+                              },
+                              "metadata": {
+                                "designer": {
+                                  "x": 1800,
+                                  "y": 300
+                                }
+                              },
+                              "filter": {
+                                "name": "/candidate",
+                                "conditions": [
+                                  [
+                                    {
+                                      "a": "{{9.record_type}}",
+                                      "o": "text:equal",
+                                      "b": "candidate"
+                                    },
+                                    {
+                                      "a": "{{1.message.text}}",
+                                      "o": "text:startwith",
+                                      "b": "/candidate"
+                                    }
+                                  ]
+                                ]
+                              },
+                              "onerror": [
+                                {
+                                  "id": 48,
+                                  "module": "builtin:Ignore",
+                                  "version": 1,
+                                  "parameters": {},
+                                  "mapper": null,
+                                  "metadata": {
+                                    "designer": {
+                                      "x": 1800,
+                                      "y": 450
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "flow": [
+                            {
+                              "id": 14,
+                              "module": "telegram:SendReplyMessage",
+                              "version": 1,
+                              "parameters": {
+                                "__IMTCONN__": 12469902
+                              },
+                              "mapper": {
+                                "chatId": "{{1.message.chat.id}}",
+                                "text": "🗂 Verlauf {{9.first_name}} (ID {{replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /\\s[\\s\\S]*$/; emptystring)}}), neueste Nachrichten unten:\n{{ifempty(substring(9.history; max(0; length(9.history) - 3500); length(9.history)); \"(kein Verlauf gespeichert)\")}}"
+                              },
+                              "metadata": {
+                                "designer": {
+                                  "x": 1800,
+                                  "y": 600
+                                }
+                              },
+                              "filter": {
+                                "name": "/history",
+                                "conditions": [
+                                  [
+                                    {
+                                      "a": "{{9.record_type}}",
+                                      "o": "text:equal",
+                                      "b": "candidate"
+                                    },
+                                    {
+                                      "a": "{{1.message.text}}",
+                                      "o": "text:startwith",
+                                      "b": "/history"
+                                    }
+                                  ]
+                                ]
+                              },
+                              "onerror": [
+                                {
+                                  "id": 49,
+                                  "module": "builtin:Ignore",
+                                  "version": 1,
+                                  "parameters": {},
+                                  "mapper": null,
+                                  "metadata": {
+                                    "designer": {
+                                      "x": 1800,
+                                      "y": 750
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "flow": [
+                            {
+                              "id": 15,
+                              "module": "datastore:UpdateRecord",
+                              "version": 1,
+                              "parameters": {
+                                "datastore": 237010
+                              },
+                              "filter": {
+                                "name": "/done",
+                                "conditions": [
+                                  [
+                                    {
+                                      "a": "{{9.record_type}}",
+                                      "o": "text:equal",
+                                      "b": "candidate"
+                                    },
+                                    {
+                                      "a": "{{1.message.text}}",
+                                      "o": "text:startwith",
+                                      "b": "/done"
+                                    }
+                                  ]
+                                ]
+                              },
+                              "mapper": {
+                                "key": "{{replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /\\s[\\s\\S]*$/; emptystring)}}",
+                                "data": {
+                                  "record_type": "{{9.record_type}}",
+                                  "telegram_chat_id": "{{9.telegram_chat_id}}",
+                                  "telegram_user_id": "{{9.telegram_user_id}}",
+                                  "first_name": "{{9.first_name}}",
+                                  "last_name": "{{9.last_name}}",
+                                  "phone": "{{9.phone}}",
+                                  "email": "{{9.email}}",
+                                  "source": "{{9.source}}",
+                                  "registration_id": "{{9.registration_id}}",
+                                  "registration_status": "{{9.registration_status}}",
+                                  "plz": "{{9.plz}}",
+                                  "matched_stores": "{{9.matched_stores}}",
+                                  "selected_store": "{{9.selected_store}}",
+                                  "store_confirmed": "{{9.store_confirmed}}",
+                                  "app_installed": "{{9.app_installed}}",
+                                  "availability": "{{9.availability}}",
+                                  "test_drive_status": "{{9.test_drive_status}}",
+                                  "stage": "{{9.stage}}",
+                                  "history": "{{9.history}}",
+                                  "last_update_id": "{{9.last_update_id}}",
+                                  "last_contact_at": "{{9.last_contact_at}}",
+                                  "needs_human_support": false,
+                                  "human_reason": ""
+                                }
+                              },
+                              "metadata": {
+                                "designer": {
+                                  "x": 1800,
+                                  "y": 900
+                                }
+                              },
+                              "onerror": [
+                                {
+                                  "id": 50,
+                                  "module": "builtin:Ignore",
+                                  "version": 1,
+                                  "parameters": {},
+                                  "mapper": null,
+                                  "metadata": {
+                                    "designer": {
+                                      "x": 1800,
+                                      "y": 1050
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "id": 16,
+                              "module": "telegram:SendReplyMessage",
+                              "version": 1,
+                              "parameters": {
+                                "__IMTCONN__": 12469902
+                              },
+                              "mapper": {
+                                "chatId": "{{1.message.chat.id}}",
+                                "text": "✅ Erledigt: Hilfe-Markierung für {{9.first_name}} (ID {{replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /\\s[\\s\\S]*$/; emptystring)}}) entfernt."
+                              },
+                              "metadata": {
+                                "designer": {
+                                  "x": 2100,
+                                  "y": 900
+                                }
+                              },
+                              "onerror": [
+                                {
+                                  "id": 51,
+                                  "module": "builtin:Ignore",
+                                  "version": 1,
+                                  "parameters": {},
+                                  "mapper": null,
+                                  "metadata": {
+                                    "designer": {
+                                      "x": 2100,
+                                      "y": 1050
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "flow": [
+                            {
+                              "id": 17,
+                              "module": "datastore:UpdateRecord",
+                              "version": 1,
+                              "parameters": {
+                                "datastore": 237010
+                              },
+                              "filter": {
+                                "name": "/termin",
+                                "conditions": [
+                                  [
+                                    {
+                                      "a": "{{9.record_type}}",
+                                      "o": "text:equal",
+                                      "b": "candidate"
+                                    },
+                                    {
+                                      "a": "{{1.message.text}}",
+                                      "o": "text:startwith",
+                                      "b": "/termin"
+                                    },
+                                    {
+                                      "a": "{{trim(replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /^\\S+/; emptystring))}}",
+                                      "o": "exist"
+                                    }
+                                  ]
+                                ]
+                              },
+                              "mapper": {
+                                "key": "{{replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /\\s[\\s\\S]*$/; emptystring)}}",
+                                "data": {
+                                  "record_type": "{{9.record_type}}",
+                                  "telegram_chat_id": "{{9.telegram_chat_id}}",
+                                  "telegram_user_id": "{{9.telegram_user_id}}",
+                                  "first_name": "{{9.first_name}}",
+                                  "last_name": "{{9.last_name}}",
+                                  "phone": "{{9.phone}}",
+                                  "email": "{{9.email}}",
+                                  "source": "{{9.source}}",
+                                  "registration_id": "{{9.registration_id}}",
+                                  "registration_status": "{{9.registration_status}}",
+                                  "plz": "{{9.plz}}",
+                                  "matched_stores": "{{9.matched_stores}}",
+                                  "selected_store": "{{9.selected_store}}",
+                                  "store_confirmed": "{{9.store_confirmed}}",
+                                  "app_installed": "{{9.app_installed}}",
+                                  "availability": "{{9.availability}}",
+                                  "test_drive_status": "bestätigt: {{trim(replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /^\\S+/; emptystring))}}",
+                                  "stage": "{{9.stage}}",
+                                  "history": "{{substring(9.history; max(0; length(9.history) - 2500); length(9.history))}}\nTeam: Probelieferung bestätigt: {{trim(replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /^\\S+/; emptystring))}}",
+                                  "last_update_id": "{{9.last_update_id}}",
+                                  "last_contact_at": "{{9.last_contact_at}}",
+                                  "needs_human_support": "{{9.needs_human_support}}",
+                                  "human_reason": "{{9.human_reason}}"
+                                }
+                              },
+                              "metadata": {
+                                "designer": {
+                                  "x": 1800,
+                                  "y": 1200
+                                }
+                              },
+                              "onerror": [
+                                {
+                                  "id": 52,
+                                  "module": "builtin:Ignore",
+                                  "version": 1,
+                                  "parameters": {},
+                                  "mapper": null,
+                                  "metadata": {
+                                    "designer": {
+                                      "x": 1800,
+                                      "y": 1350
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "id": 18,
+                              "module": "telegram:SendReplyMessage",
+                              "version": 1,
+                              "parameters": {
+                                "__IMTCONN__": 12492443
+                              },
+                              "mapper": {
+                                "chatId": "{{ifempty(9.telegram_chat_id; replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /\\s[\\s\\S]*$/; emptystring))}}",
+                                "text": "Gute Nachrichten! Ihre Probelieferung ist bestätigt: {{trim(replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /^\\S+/; emptystring))}}\n\nBei Fragen antworten Sie einfach hier im Chat."
+                              },
+                              "metadata": {
+                                "designer": {
+                                  "x": 2100,
+                                  "y": 1200
+                                }
+                              },
+                              "onerror": [
+                                {
+                                  "id": 53,
+                                  "module": "telegram:SendReplyMessage",
+                                  "version": 1,
+                                  "parameters": {
+                                    "__IMTCONN__": 12469902
+                                  },
+                                  "mapper": {
+                                    "chatId": "{{1.message.chat.id}}",
+                                    "text": "⚠️ Termin gespeichert, aber die Nachricht an den Kandidaten konnte nicht zugestellt werden (Bot evtl. blockiert). Bitte anders kontaktieren."
+                                  },
+                                  "metadata": {
+                                    "designer": {
+                                      "x": 2100,
+                                      "y": 1350
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": 54,
+                                  "module": "builtin:Ignore",
+                                  "version": 1,
+                                  "parameters": {},
+                                  "mapper": null,
+                                  "metadata": {
+                                    "designer": {
+                                      "x": 2400,
+                                      "y": 1350
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "id": 19,
+                              "module": "telegram:SendReplyMessage",
+                              "version": 1,
+                              "parameters": {
+                                "__IMTCONN__": 12469902
+                              },
+                              "mapper": {
+                                "chatId": "{{1.message.chat.id}}",
+                                "text": "✅ Probelieferung für {{9.first_name}} eingetragen und dem Kandidaten mitgeteilt: {{trim(replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /^\\S+/; emptystring))}}"
+                              },
+                              "metadata": {
+                                "designer": {
+                                  "x": 2400,
+                                  "y": 1200
+                                }
+                              },
+                              "onerror": [
+                                {
+                                  "id": 55,
+                                  "module": "builtin:Ignore",
+                                  "version": 1,
+                                  "parameters": {},
+                                  "mapper": null,
+                                  "metadata": {
+                                    "designer": {
+                                      "x": 2400,
+                                      "y": 1500
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "flow": [
+                    {
+                      "id": 20,
+                      "module": "datastore:SearchRecord",
+                      "version": 1,
+                      "parameters": {
+                        "datastore": 237010
+                      },
+                      "filter": {
+                        "name": "/pending",
+                        "conditions": [
+                          [
+                            {
+                              "a": "{{4.record_type}}",
+                              "o": "text:equal",
+                              "b": "admin"
+                            },
+                            {
+                              "a": "{{1.message.text}}",
+                              "o": "text:startwith",
+                              "b": "/pending"
+                            }
+                          ]
+                        ]
+                      },
+                      "mapper": {
+                        "limit": 25,
+                        "filter": [
+                          [
+                            {
+                              "a": "needs_human_support",
+                              "o": "boolean:equal",
+                              "b": "true"
+                            }
+                          ]
+                        ]
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 1200,
+                          "y": 1500
+                        }
+                      },
+                      "onerror": [
+                        {
+                          "id": 60,
+                          "module": "builtin:Ignore",
+                          "version": 1,
+                          "parameters": {},
+                          "mapper": null,
+                          "metadata": {
+                            "designer": {
+                              "x": 1200,
+                              "y": 1800
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": 21,
+                      "module": "util:TextAggregator",
+                      "version": 1,
+                      "parameters": {
+                        "feeder": 20,
+                        "rowSeparator": "\n"
+                      },
+                      "mapper": {
+                        "value": "• {{ifempty(20.data.first_name; 20.first_name)}} · {{switch(ifempty(20.data.stage; 20.stage); \"awaiting_plz\"; \"wartet auf PLZ\"; \"store_selection\"; \"PLZ angegeben, wählt Standort\"; \"registration\"; \"Standort gewählt, Registrierung offen\"; \"app_setup\"; \"Registrierung gemeldet, App-Installation offen\"; \"availability\"; \"App installiert, Verfügbarkeit offen\"; \"handover\"; \"bereit für Probelieferung\"; \"no_store\"; \"kein passender Standort\"; \"not_interested\"; \"kein Interesse\"; ifempty(ifempty(20.data.stage; 20.stage); \"unbekannt\"))}} · {{ifempty(ifempty(20.data.human_reason; 20.human_reason); \"ohne Grund\")}} · Tel. {{ifempty(ifempty(20.data.phone; 20.phone); \"–\")}} · ID {{ifempty(20.key; ifempty(20.data.telegram_chat_id; 20.telegram_chat_id))}}"
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 1500,
+                          "y": 1500
+                        }
+                      },
+                      "onerror": [
+                        {
+                          "id": 61,
+                          "module": "builtin:Ignore",
+                          "version": 1,
+                          "parameters": {},
+                          "mapper": null,
+                          "metadata": {
+                            "designer": {
+                              "x": 1500,
+                              "y": 1800
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": 22,
+                      "module": "telegram:SendReplyMessage",
+                      "version": 1,
+                      "parameters": {
+                        "__IMTCONN__": 12469902
+                      },
+                      "mapper": {
+                        "chatId": "{{1.message.chat.id}}",
+                        "text": "🙋 Offene Fälle (max. 25):\n{{ifempty(21.text; \"Keine offenen Fälle. 🎉\")}}\n\nFall erledigt? /done <Telegram-ID>"
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 1800,
+                          "y": 1500
+                        }
+                      },
+                      "onerror": [
+                        {
+                          "id": 62,
+                          "module": "builtin:Ignore",
+                          "version": 1,
+                          "parameters": {},
+                          "mapper": null,
+                          "metadata": {
+                            "designer": {
+                              "x": 1800,
+                              "y": 1800
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "flow": [
+                    {
+                      "id": 23,
+                      "module": "datastore:SearchRecord",
+                      "version": 1,
+                      "parameters": {
+                        "datastore": 237010
+                      },
+                      "filter": {
+                        "name": "/testdrive",
+                        "conditions": [
+                          [
+                            {
+                              "a": "{{4.record_type}}",
+                              "o": "text:equal",
+                              "b": "admin"
+                            },
+                            {
+                              "a": "{{1.message.text}}",
+                              "o": "text:startwith",
+                              "b": "/testdrive"
+                            }
+                          ]
+                        ]
+                      },
+                      "mapper": {
+                        "limit": 25,
+                        "filter": [
+                          [
+                            {
+                              "a": "stage",
+                              "o": "text:equal",
+                              "b": "handover"
+                            },
+                            {
+                              "a": "test_drive_status",
+                              "o": "text:equal",
+                              "b": "angefragt"
+                            }
+                          ]
+                        ]
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 1200,
+                          "y": 2100
+                        }
+                      },
+                      "onerror": [
+                        {
+                          "id": 63,
+                          "module": "builtin:Ignore",
+                          "version": 1,
+                          "parameters": {},
+                          "mapper": null,
+                          "metadata": {
+                            "designer": {
+                              "x": 1200,
+                              "y": 2400
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": 24,
+                      "module": "util:TextAggregator",
+                      "version": 1,
+                      "parameters": {
+                        "feeder": 23,
+                        "rowSeparator": "\n"
+                      },
+                      "mapper": {
+                        "value": "• {{ifempty(23.data.first_name; 23.first_name)}} · {{ifempty(ifempty(23.data.selected_store; 23.selected_store); \"Standort offen\")}} · {{ifempty(ifempty(23.data.availability; 23.availability); \"Verfügbarkeit offen\")}} · ID {{ifempty(23.key; ifempty(23.data.telegram_chat_id; 23.telegram_chat_id))}}"
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 1500,
+                          "y": 2100
+                        }
+                      },
+                      "onerror": [
+                        {
+                          "id": 64,
+                          "module": "builtin:Ignore",
+                          "version": 1,
+                          "parameters": {},
+                          "mapper": null,
+                          "metadata": {
+                            "designer": {
+                              "x": 1500,
+                              "y": 2400
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": 25,
+                      "module": "telegram:SendReplyMessage",
+                      "version": 1,
+                      "parameters": {
+                        "__IMTCONN__": 12469902
+                      },
+                      "mapper": {
+                        "chatId": "{{1.message.chat.id}}",
+                        "text": "🚗 Warten auf einen Probetermin (max. 25):\n{{ifempty(24.text; \"Niemand wartet gerade.\")}}\n\nTermin bestätigen: /termin <Telegram-ID> <Datum, Uhrzeit, Standort>"
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 1800,
+                          "y": 2100
+                        }
+                      },
+                      "onerror": [
+                        {
+                          "id": 65,
+                          "module": "builtin:Ignore",
+                          "version": 1,
+                          "parameters": {},
+                          "mapper": null,
+                          "metadata": {
+                            "designer": {
+                              "x": 1800,
+                              "y": 2400
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "instant": true,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "autoCommitTriggerLast": true,
+      "sequential": true,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false,
+      "freshVariables": false
+    },
+    "designer": {
+      "orphans": []
+    },
+    "zone": "eu1.make.com"
+  }
+}

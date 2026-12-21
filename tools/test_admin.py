@@ -10,11 +10,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from iml import Sim, to_text  # noqa: E402
+from build import CFG  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 A = json.loads((ROOT / "scenario-a-fixed.blueprint.json").read_text(encoding="utf-8"))
 C = json.loads((ROOT / "scenario-c-admin.blueprint.json").read_text(encoding="utf-8"))
-ADMIN_CONN, COURIER_CONN = 12469902, 12492443
+ADMIN_CONN, COURIER_CONN = CFG["conn_admin_bot"], CFG["conn_courier_bot"]
 TEAM = "TEAM_CHAT_ID_HIER_EINTRAGEN"
 RESULTS = []
 

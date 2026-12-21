@@ -24,15 +24,15 @@ SRC = ROOT / "src"
 
 # --- IDs of the existing Make resources (section 12 of the original spec) -------------
 CFG = {
-    "hook_id": 4001077,            # Telegram webhook of the courier bot
+    "hook_id": 4336894,              # Telegram webhook of the courier bot: None = add it in Make (module 1)
     "datastore_id": 237010,        # "OvO Data Store"
-    "conn_courier_bot": 12492443,  # Telegram connection "OvO Kurier Bot v2"
-    "conn_admin_bot": 12469902,    # Telegram connection "OvO Admin Bot" (sends team notifications)
-    "conn_gemini": None,           # Google Gemini AI connection (set once it exists in Make)
-    "admin_hook_id": None,         # Telegram webhook of the admin bot: None = choose/create it in Make
+    "conn_courier_bot": 14184643,  # Telegram connection of @OvOKurierOnbordBot
+    "conn_admin_bot": 14184666,    # Telegram connection of @OvOOnbordAdminBot (team notifications)
+    "conn_gemini": 14184626,       # Google Gemini AI connection
+    "admin_hook_id": 4336859,        # Telegram webhook of the admin bot: None = choose/create it in Make
     "team_chat_id": "TEAM_CHAT_ID_HIER_EINTRAGEN",  # replace with the group's chat ID (-100...)
-    "model": "gemini-2.5-flash",
-    "thinking_budget": 0,          # gemini-2.5-*: 0 = no "thinking" (faster, cheaper); None = model default
+    "model": "gemini-3.8-flash",
+    "thinking_level": "low",       # Gemini 3.x: low = quick answers; "" = model default
     "history_keep_chars": 2500,    # old history kept per candidate (1 MB data store limit!)
     "user_text_keep_chars": 500,   # max. characters of one candidate message stored in history
     "zone": "eu1.make.com",
@@ -166,8 +166,8 @@ CANDIDATE_FIELDS = ["record_type", "telegram_chat_id", "telegram_user_id", "firs
 
 def gemini_generation_config():
     cfg = {"temperature": 0.3, "maxOutputTokens": 2048, "responseMimeType": "application/json"}
-    if CFG.get("thinking_budget") is not None:
-        cfg["thinkingConfig"] = {"thinkingBudget": CFG["thinking_budget"]}
+    if CFG.get("thinking_level"):
+        cfg["thinkingConfig"] = {"thinking_level": CFG["thinking_level"]}
     return cfg
 
 
@@ -345,7 +345,7 @@ def build(stores, prompt):
 
     flow = [
         {"id": 1, "module": "telegram:WatchUpdates", "version": 1, "mapper": {},
-         "parameters": {"__IMTHOOK__": CFG["hook_id"]}, "metadata": pos(0, 0)},
+         "parameters": ({"__IMTHOOK__": CFG["hook_id"]} if CFG["hook_id"] else {}), "metadata": pos(0, 0)},
         {"id": 2, "module": "datastore:GetRecord", "version": 1, "parameters": ds,
          "filter": flt("Private Nachricht", [cond("{{1.message.chat.type}}", "text:equal", "private")]),
          "mapper": {"key": chat}, "metadata": pos(300, 0), "onerror": [ignore(20, 300, 300)]},

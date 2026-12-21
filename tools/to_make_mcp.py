@@ -39,7 +39,12 @@ def flatten(flow, out, parent=None):
 
 def convert(bp):
     return {"name": bp.get("name", ""), "modules": flatten(bp["flow"], []),
-            "settings": bp.get("metadata", {}).get("scenario", {})}
+            "settings": bp.get("metadata", {}).get("scenario", {}),
+            # Telegram "Watch updates" is an instant (webhook) trigger: Make needs
+            # scheduling "immediately". A polling interval makes every run fail with
+            # "Cannot initialize the scenario".
+            "scheduling": {"type": "immediately"} if bp.get("metadata", {}).get("instant")
+                          else {"type": "indefinitely", "interval": 900}}
 
 
 if __name__ == "__main__":

@@ -7,7 +7,7 @@
       "version": 1,
       "mapper": {},
       "parameters": {
-        "__IMTHOOK__": 4001077
+        "__IMTHOOK__": 4336894
       },
       "metadata": {
         "designer": {
@@ -139,7 +139,7 @@
               "module": "telegram:SendReplyMessage",
               "version": 1,
               "parameters": {
-                "__IMTCONN__": 12492443
+                "__IMTCONN__": 14184643
               },
               "mapper": {
                 "chatId": "{{1.message.chat.id}}",
@@ -246,7 +246,7 @@
               "module": "telegram:SendReplyMessage",
               "version": 1,
               "parameters": {
-                "__IMTCONN__": 12469902
+                "__IMTCONN__": 14184666
               },
               "mapper": {
                 "chatId": "TEAM_CHAT_ID_HIER_EINTRAGEN",
@@ -294,7 +294,7 @@
               "module": "telegram:SendReplyMessage",
               "version": 1,
               "parameters": {
-                "__IMTCONN__": 12492443
+                "__IMTCONN__": 14184643
               },
               "mapper": {
                 "chatId": "{{1.message.chat.id}}",
@@ -347,7 +347,7 @@
               "module": "gemini-ai:createACompletionGeminiPro",
               "version": 1,
               "parameters": {
-                "__IMTCONN__": null
+                "__IMTCONN__": 14184626
               },
               "filter": {
                 "name": "Textnachricht",
@@ -371,7 +371,7 @@
                 ]
               },
               "mapper": {
-                "model": "gemini-2.5-flash",
+                "model": "gemini-3.8-flash",
                 "system_instruction": {
                   "parts": [
                     {
@@ -398,7 +398,7 @@
                   "maxOutputTokens": 2048,
                   "responseMimeType": "application/json",
                   "thinkingConfig": {
-                    "thinkingBudget": 0
+                    "thinking_level": "low"
                   }
                 }
               },
@@ -414,7 +414,7 @@
                   "module": "telegram:SendReplyMessage",
                   "version": 1,
                   "parameters": {
-                    "__IMTCONN__": 12492443
+                    "__IMTCONN__": 14184643
                   },
                   "mapper": {
                     "chatId": "{{1.message.chat.id}}",
@@ -464,7 +464,7 @@
                   "module": "telegram:SendReplyMessage",
                   "version": 1,
                   "parameters": {
-                    "__IMTCONN__": 12492443
+                    "__IMTCONN__": 14184643
                   },
                   "mapper": {
                     "chatId": "{{1.message.chat.id}}",
@@ -497,7 +497,7 @@
               "module": "telegram:SendReplyMessage",
               "version": 1,
               "parameters": {
-                "__IMTCONN__": 12492443
+                "__IMTCONN__": 14184643
               },
               "mapper": {
                 "chatId": "{{1.message.chat.id}}",
@@ -587,7 +587,7 @@
               "module": "telegram:SendReplyMessage",
               "version": 1,
               "parameters": {
-                "__IMTCONN__": 12469902
+                "__IMTCONN__": 14184666
               },
               "mapper": {
                 "chatId": "TEAM_CHAT_ID_HIER_EINTRAGEN",

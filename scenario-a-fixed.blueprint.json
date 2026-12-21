@@ -421,7 +421,7 @@
                     "__IMTCONN__": 14184626
                   },
                   "mapper": {
-                    "model": "gemini-3.6-flash",
+                    "model": "gemini-3.5-flash-lite",
                     "system_instruction": {
                       "parts": [
                         {
@@ -461,31 +461,17 @@
                   "onerror": [
                     {
                       "id": 38,
-                      "module": "telegram:SendReplyMessage",
+                      "module": "builtin:Break",
                       "version": 1,
-                      "parameters": {
-                        "__IMTCONN__": 14184643
-                      },
+                      "parameters": {},
                       "mapper": {
-                        "chatId": "{{1.message.chat.id}}",
-                        "text": "Entschuldigung, gerade gibt es ein technisches Problem. Bitte senden Sie Ihre Nachricht in ein paar Minuten noch einmal."
+                        "retry": true,
+                        "count": 5,
+                        "interval": 1
                       },
                       "metadata": {
                         "designer": {
                           "x": 900,
-                          "y": 2700
-                        }
-                      }
-                    },
-                    {
-                      "id": 39,
-                      "module": "builtin:Ignore",
-                      "version": 1,
-                      "parameters": {},
-                      "mapper": null,
-                      "metadata": {
-                        "designer": {
-                          "x": 1200,
                           "y": 2700
                         }
                       }
@@ -908,7 +894,7 @@
       "sequential": true,
       "confidential": false,
       "dataloss": false,
-      "dlq": false,
+      "dlq": true,
       "freshVariables": false
     },
     "designer": {

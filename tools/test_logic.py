@@ -239,8 +239,8 @@ check("main model fails (503): fallback answers and state is saved",
 
 db = {"555": candidate()}
 s = Sim(BP, db, ai=ai(), fail_models={MAIN, FALLBACK}).run(msg("Hallo", update_id=1001))
-check("both models fail: candidate gets the apology, nothing is saved",
-      [x["id"] for x in s.sent] == [38] and not s.writes, (s.sent, s.writes))
+check("both models fail: nothing sent or saved, Make retries the run later (Break)",
+      not s.sent and not s.writes and s.breaks == [38], (s.sent, s.writes, s.breaks))
 
 # Report
 failed = [x for x in RESULTS if not x[1]]

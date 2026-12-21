@@ -32,7 +32,7 @@ CFG = {
     "admin_hook_id": 4336859,        # Telegram webhook of the admin bot: None = choose/create it in Make
     "team_chat_id": "-5203903912",  # group OvO_ondording_admin
     "model": "gemini-3.8-flash",
-    "fallback_model": "gemini-3.6-flash",  # used when the main model fails (e.g. 503 high demand)
+    "fallback_model": "gemini-3.5-flash-lite",  # used when the main model fails (e.g. 503 high demand)
     "thinking_level": "low",       # Gemini 3.x: low = quick answers; "" = model default
     "history_keep_chars": 2500,    # old history kept per candidate (1 MB data store limit!)
     "user_text_keep_chars": 500,   # max. characters of one candidate message stored in history
@@ -233,10 +233,11 @@ def fallback_chain(chain, courier, chat):
     gem, parse, send, upd, notify = out
     gem.pop("filter", None)
     gem["mapper"] = dict(gem["mapper"], model=CFG["fallback_model"])
-    gem["onerror"] = [tg_send(38, courier, chat,
-                              "Entschuldigung, gerade gibt es ein technisches Problem. "
-                              "Bitte senden Sie Ihre Nachricht in ein paar Minuten noch einmal.", 900, 2700),
-                      ignore(39, 1200, 2700)]
+    # Both models busy: Break stores the run as an incomplete execution and Make retries it
+    # every minute (5 times), so the candidate gets the answer late instead of an apology.
+    # Needs "dlq": True (store incomplete executions) in the scenario settings.
+    gem["onerror"] = [{"id": 38, "module": "builtin:Break", "version": 1, "parameters": {},
+                       "mapper": {"retry": True, "count": 5, "interval": 1}, "metadata": pos(900, 2700)}]
     parse["onerror"] = [tg_send(40, courier, chat,
                                 "Entschuldigung, ich konnte Ihre Nachricht gerade nicht richtig verarbeiten. "
                                 "Könnten Sie sie bitte noch einmal senden?", 1200, 3000),
@@ -391,7 +392,7 @@ def build(stores, prompt):
     ]
 
     # Fallback: if the main model fails (e.g. 503 "high demand"), run the same chain once more
-    # on CFG["fallback_model"]; only if that fails too, the candidate gets the apology message.
+    # on CFG["fallback_model"]; if that fails too, Make retries the run every minute (Break).
     r4[0]["onerror"] = fallback_chain(r4, courier, chat)
 
     flow = [
@@ -410,7 +411,7 @@ def build(stores, prompt):
             "instant": True,
             "version": 1,
             "scenario": {"roundtrips": 1, "maxErrors": 3, "autoCommit": True, "autoCommitTriggerLast": True,
-                         "sequential": True, "confidential": False, "dataloss": False, "dlq": False,
+                         "sequential": True, "confidential": False, "dataloss": False, "dlq": True,
                          "freshVariables": False},
             "designer": {"orphans": []},
             "zone": CFG["zone"],

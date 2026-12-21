@@ -274,7 +274,7 @@ class Sim:
     def __init__(self, blueprint, store, ai=None, search_shape="nested", fail_models=()):
         self.bp, self.store, self.ai, self.shape = blueprint, store, ai, search_shape
         self.fail_models = set(fail_models)  # Gemini models that answer with an error (e.g. 503)
-        self.ran, self.sent, self.writes = [], [], []
+        self.ran, self.sent, self.writes, self.breaks = [], [], [], []
 
     def run(self, update):
         ctx = {"1": update}
@@ -334,6 +334,9 @@ class Sim:
                                   "chat": to_text(render(mp["chatId"], ctx)),
                                   "text": to_text(render(mp["text"], ctx))})
             elif mod == "builtin:Ignore":
+                return
+            elif mod == "builtin:Break":  # Make stores the run and retries it later
+                self.breaks.append(m["id"])
                 return
             else:
                 raise NotImplementedError(mod)

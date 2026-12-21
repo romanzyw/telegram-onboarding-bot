@@ -158,7 +158,7 @@ ai2 = dict(ai, reply="Ihre Probelieferung ist am Fr 10 Uhr.", stage="app_setup",
 sa = Sim(A, db, ai=ai2).run(cand("Wann ist meine Probefahrt?", 3))
 state = [m for m in sa.sent]  # A ran; check what the AI was given
 from iml import render  # noqa: E402
-state_msg = render(A["flow"][2]["routes"][3]["flow"][0]["mapper"]["messages"][1]["content"], sa.ctx)
+state_msg = render(A["flow"][2]["routes"][3]["flow"][0]["mapper"]["system_instruction"]["parts"][1]["text"], sa.ctx)
 check("after C /termin, A's AI sees the confirmed trial and the Team line",
       "test_drive_status: bestätigt: Fr 10 Uhr" in state_msg and "Team: Probelieferung bestätigt" in state_msg,
       state_msg[-400:])

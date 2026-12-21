@@ -39,7 +39,7 @@ def tokenize(s):
             toks.append(Tok("rx", (s[i + 1:j], s[j + 1:k])))
             i = k
         elif c.isdigit():
-            m = re.match(r"\d+(?:\.[A-Za-z_]\w*)+", s[i:])
+            m = re.match(r"\d+(?:\.[A-Za-z_]\w*(?:\[\d+\])*)+", s[i:])
             if m:
                 toks.append(Tok("path", m.group(0)))
             else:
@@ -118,9 +118,14 @@ def lookup(ctx, path):
     parts = path.split(".")
     cur = ctx.get(parts[0])
     for p in parts[1:]:
+        name, *idx = re.split(r"[\[\]]+", p.rstrip("]"))
         if not isinstance(cur, dict):
             return None
-        cur = cur.get(p)
+        cur = cur.get(name)
+        for n in idx:  # Make arrays are 1-indexed
+            if not isinstance(cur, list) or len(cur) < int(n):
+                return None
+            cur = cur[int(n) - 1]
     return cur
 
 
@@ -301,8 +306,9 @@ class Sim:
                 ctx[str(agg["id"])] = {"text": agg["parameters"]["rowSeparator"].join(rows)}
                 self.ran.append(agg["id"])
                 i += 1
-            elif mod == "openai-gpt-3:CreateCompletion":
-                ctx[mid] = {"result": json.dumps(self.ai, ensure_ascii=False)}
+            elif mod == "gemini-ai:createACompletionGeminiPro":
+                ctx[mid] = {"candidates": [{"content": {"role": "model", "parts": [
+                    {"text": json.dumps(self.ai, ensure_ascii=False)}]}, "finishReason": "STOP"}]}
             elif mod == "json:ParseJSON":
                 ctx[mid] = json.loads(to_text(render(mp["json"], ctx)))
             elif mod == "telegram:SendReplyMessage":

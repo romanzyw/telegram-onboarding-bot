@@ -28,10 +28,11 @@ CFG = {
     "datastore_id": 237010,        # "OvO Data Store"
     "conn_courier_bot": 12492443,  # Telegram connection "OvO Kurier Bot v2"
     "conn_admin_bot": 12469902,    # Telegram connection "OvO Admin Bot" (sends team notifications)
-    "conn_openai": 12470257,       # OpenAI connection "OvO OpenAI"
+    "conn_gemini": None,           # Google Gemini AI connection (set once it exists in Make)
     "admin_hook_id": None,         # Telegram webhook of the admin bot: None = choose/create it in Make
     "team_chat_id": "TEAM_CHAT_ID_HIER_EINTRAGEN",  # replace with the group's chat ID (-100...)
-    "model": "gpt-4o-mini",
+    "model": "gemini-2.5-flash",
+    "thinking_budget": 0,          # gemini-2.5-*: 0 = no "thinking" (faster, cheaper); None = model default
     "history_keep_chars": 2500,    # old history kept per candidate (1 MB data store limit!)
     "user_text_keep_chars": 500,   # max. characters of one candidate message stored in history
     "zone": "eu1.make.com",
@@ -163,6 +164,13 @@ CANDIDATE_FIELDS = ["record_type", "telegram_chat_id", "telegram_user_id", "firs
                     "needs_human_support", "human_reason"]
 
 
+def gemini_generation_config():
+    cfg = {"temperature": 0.3, "maxOutputTokens": 2048, "responseMimeType": "application/json"}
+    if CFG.get("thinking_budget") is not None:
+        cfg["thinkingConfig"] = {"thinkingBudget": CFG["thinking_budget"]}
+    return cfg
+
+
 def record_data(src, overrides, base=None):
     """Map every candidate field; anything not overridden keeps its stored value ({src}.*).
     That way it does not matter whether 'Update a record' clears unmapped fields."""
@@ -288,23 +296,21 @@ def build(stores, prompt):
         "Admin-Bot (privat): /candidate {{1.message.chat.id}}"
     )
     r4 = [
-        {"id": 9, "module": "openai-gpt-3:CreateCompletion", "version": 1,
-         "parameters": {"__IMTCONN__": CFG["conn_openai"]},
+        {"id": 9, "module": "gemini-ai:createACompletionGeminiPro", "version": 1,
+         "parameters": {"__IMTCONN__": CFG["conn_gemini"]},
          "filter": flt("Textnachricht", [cond("{{1.message.text}}", "exist"),
                                          cond("{{1.message.text}}", "text:notstartwith", "/start"), FRESH]),
-         "mapper": {"select": "chat", "model": CFG["model"], "max_tokens": 900, "temperature": 0.3,
-                    "messages": [
-                        {"role": "system", "content": prompt},
-                        {"role": "system", "content": state_msg},
-                        {"role": "user", "content": "{{1.message.text}}"},
-                    ]},
+         "mapper": {"model": CFG["model"],
+                    "system_instruction": {"parts": [{"text": prompt}, {"text": state_msg}]},
+                    "contents": [{"role": "user", "parts": [{"type": "text", "text": "{{1.message.text}}"}]}],
+                    "generationConfig": gemini_generation_config()},
          "metadata": pos(900, 1200),
          "onerror": [tg_send(26, courier, chat,
                              "Entschuldigung, gerade gibt es ein technisches Problem. "
                              "Bitte senden Sie Ihre Nachricht in ein paar Minuten noch einmal.", 900, 1500),
                      ignore(27, 1200, 1500)]},
         {"id": 10, "module": "json:ParseJSON", "version": 1, "parameters": {"type": ""},
-         "mapper": {"json": '{{trim(replace(replace(9.result; "```json"; emptystring); "```"; emptystring))}}'},
+         "mapper": {"json": '{{trim(replace(replace(9.candidates[1].content.parts[1].text; "```json"; emptystring); "```"; emptystring))}}'},
          "metadata": pos(1200, 1200),
          "onerror": [tg_send(28, courier, chat,
                              "Entschuldigung, ich konnte Ihre Nachricht gerade nicht richtig verarbeiten. "
@@ -671,7 +677,7 @@ def lint(bp, prompt):
     for m, visible in iter_modules(bp["flow"]):
         ids.append(m["id"])
         texts = list(strings_in(m.get("mapper"))) + list(strings_in(m.get("filter")))
-        if m["module"].startswith("openai"):
+        if m["module"].startswith("gemini"):
             texts = texts[:]  # prompt is checked above; still scan the state message & user message
         for t in texts:
             if t.count("{{") != t.count("}}"):

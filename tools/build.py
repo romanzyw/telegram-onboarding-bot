@@ -30,7 +30,7 @@ CFG = {
     "conn_admin_bot": 14184666,    # Telegram connection of @OvOOnbordAdminBot (team notifications)
     "conn_gemini": 14184626,       # Google Gemini AI connection
     "admin_hook_id": 4336859,        # Telegram webhook of the admin bot: None = choose/create it in Make
-    "team_chat_id": "TEAM_CHAT_ID_HIER_EINTRAGEN",  # replace with the group's chat ID (-100...)
+    "team_chat_id": "-5203903912",  # group OvO_ondording_admin
     "model": "gemini-3.8-flash",
     "thinking_level": "low",       # Gemini 3.x: low = quick answers; "" = model default
     "history_keep_chars": 2500,    # old history kept per candidate (1 MB data store limit!)
@@ -44,9 +44,17 @@ ALLOWED_OPERATORS = {
     "text:startwith", "text:notstartwith", "number:greater", "boolean:equal",
 }
 
+# Required data store fields that Make does not default when a blueprint omits them
+# (without them the module fails with "Missing value of required parameter").
+UPSERT = {"upsert": True, "overwriteArrays": False}
+
+# Regex literals verified to work on Make. Others (e.g. with [...] classes) are accepted
+# when the scenario is saved but make every run fail ("Cannot initialize the scenario").
+SAFE_REGEX = {"/\\D/g"}
+
 # --- IML building blocks ---------------------------------------------------------------
 # Module IDs:  1 trigger · 2 GetRecord · 10 ParseJSON (AI answer)
-DIGITS = "replace(1.message.text; /[^0-9]/g; emptystring)"
+DIGITS = "replace(1.message.text; /\\D/g; emptystring)"
 DET_PLZ = f"if(length({DIGITS}) = 5; {DIGITS}; emptystring)"          # 5-digit PLZ in this message
 EFF_PLZ = f"ifempty({DET_PLZ}; 2.plz)"                                 # this message's PLZ, else stored
 SOURCE_START = ('if(contains(lower(1.message.text); "indeed"); "Indeed"; '
@@ -59,7 +67,7 @@ REG_ID_START = ('ifempty(trim(replace(replace(replace(replace(replace(1.message.
 REG_STATUS_START = ('if(contains(lower(1.message.text); "indeed"); '
                     'ifempty(2.registration_status; "form_completed_unverified"); 2.registration_status)')
 FINAL_STAGE = 'ifempty(10.stage; ifempty(2.stage; "awaiting_plz"))'
-AI_PLZ = "if(length(replace(10.plz; /[^0-9]/g; emptystring)) = 5; replace(10.plz; /[^0-9]/g; emptystring); emptystring)"
+AI_PLZ = "if(length(replace(10.plz; /\\D/g; emptystring)) = 5; replace(10.plz; /\\D/g; emptystring); emptystring)"
 FINAL_PLZ = f"ifempty({AI_PLZ}; ifempty(2.plz; {DET_PLZ}))"
 KEEP = CFG["history_keep_chars"]
 OLD_HISTORY = f"substring(2.history; max(0; length(2.history) - {KEEP}); length(2.history))"
@@ -231,7 +239,7 @@ def build(stores, prompt):
     r1 = [{
         "id": 4, "module": "datastore:AddRecord", "version": 1, "parameters": ds,
         "filter": flt("Neuer Kandidat (kein Datensatz)", [cond("{{2.record_type}}", "notexist")]),
-        "mapper": {"key": chat, "data": OrderedDict([
+        "mapper": {"key": chat, "overwrite": False, "data": OrderedDict([
             ("record_type", "candidate"),
             ("telegram_chat_id", chat),
             ("telegram_user_id", "{{1.message.from.id}}"),
@@ -254,7 +262,7 @@ def build(stores, prompt):
                 flt("/start", [cond("{{1.message.text}}", "text:startwith", "/start"), FRESH]),
                 [ignore(22, 900, 300)]),
         {"id": 6, "module": "datastore:UpdateRecord", "version": 1, "parameters": ds,
-         "mapper": {"key": chat, "data": candidate_data({
+         "mapper": {"key": chat, **UPSERT, "data": candidate_data({
              "source": "{{" + SOURCE_START + "}}",
              "registration_id": "{{" + REG_ID_START + "}}",
              "registration_status": "{{" + REG_STATUS_START + "}}",
@@ -318,7 +326,7 @@ def build(stores, prompt):
                      ignore(29, 1500, 1800)]},
         tg_send(11, courier, chat, "{{10.reply}}", 1500, 1200, onerror=[ignore(30, 1500, 2100)]),
         {"id": 12, "module": "datastore:UpdateRecord", "version": 1, "parameters": ds,
-         "mapper": {"key": chat, "data": candidate_data({
+         "mapper": {"key": chat, **UPSERT, "data": candidate_data({
              "phone": "{{ifempty(10.phone; 2.phone)}}",
              "registration_status": ('{{if(2.registration_status = "reported_done"; 2.registration_status; '
                                      'ifempty(10.registration_status; 2.registration_status))}}'),
@@ -348,7 +356,7 @@ def build(stores, prompt):
          "parameters": ({"__IMTHOOK__": CFG["hook_id"]} if CFG["hook_id"] else {}), "metadata": pos(0, 0)},
         {"id": 2, "module": "datastore:GetRecord", "version": 1, "parameters": ds,
          "filter": flt("Private Nachricht", [cond("{{1.message.chat.type}}", "text:equal", "private")]),
-         "mapper": {"key": chat}, "metadata": pos(300, 0), "onerror": [ignore(20, 300, 300)]},
+         "mapper": {"key": chat, "returnWrapped": False}, "metadata": pos(300, 0), "onerror": [ignore(20, 300, 300)]},
         {"id": 3, "module": "builtin:BasicRouter", "version": 1, "mapper": None, "metadata": pos(600, 0),
          "routes": [{"flow": r1}, {"flow": r2}, {"flow": r3}, {"flow": r4}]},
     ]
@@ -369,9 +377,11 @@ def build(stores, prompt):
 
 # --- Scenario C: admin bot ------------------------------------------------------------------
 # Module IDs:  1 trigger · 4 GetRecord admin_<user id> · 9 GetRecord candidate · 20/23 search
-C_ARGS = "trim(replace(1.message.text; /^\\S+/; emptystring))"          # text after the command word
-C_ARG1 = f"replace({C_ARGS}; /\\s[\\s\\S]*$/; emptystring)"               # first argument (Telegram ID)
-C_REST = f"trim(replace({C_ARGS}; /^\\S+/; emptystring))"                 # everything after it
+# No regular expressions here: Make accepts replace(...; /regex/; ...) when the scenario is
+# saved, but a regex inside a filter makes every run fail with "Cannot initialize the scenario".
+C_ARGS = "trim(substring(1.message.text; length(first(split(1.message.text; space))); length(1.message.text)))"  # text after the command word
+C_ARG1 = f"first(split({C_ARGS}; space))"                                         # first argument (Telegram ID)
+C_REST = f"trim(substring({C_ARGS}; length({C_ARG1}); length({C_ARGS})))"          # everything after it
 HELP_CMDS = ["/help", "/start"]
 SINGLE_CMDS = ["/status", "/candidate", "/history", "/done", "/termin"]
 LIST_CMDS = ["/pending", "/testdrive"]
@@ -425,9 +435,10 @@ def build_c():
 
     def search_list(sid, aid, send_id, x, y, cmd, ds_filter, row, title, empty, footer):
         return [
-            {"id": sid, "module": "datastore:SearchRecord", "version": 1, "parameters": ds,
+            {"id": sid, "module": "datastore:SearchRecord", "version": 1,
+             "parameters": {**ds, "limit": 25, "continueWhenNoRes": False},
              "filter": flt(cmd, [auth, cond(text, "text:startwith", cmd)]),
-             "mapper": {"limit": 25, "filter": ds_filter},
+             "mapper": {"filter": ds_filter},
              "metadata": pos(x, y), "onerror": [ignore(sid + 40, x, y + 300)]},
             {"id": aid, "module": "util:TextAggregator", "version": 1,
              "parameters": {"feeder": sid, "rowSeparator": "\n"},
@@ -463,7 +474,7 @@ def build_c():
         {"id": 9, "module": "datastore:GetRecord", "version": 1, "parameters": ds,
          "filter": flt("Befehl mit Telegram-ID",
                        *[[auth, cond(text, "text:startwith", c), cond(arg1, "exist")] for c in SINGLE_CMDS]),
-         "mapper": {"key": arg1}, "metadata": pos(1200, 300), "onerror": [ignore(45, 1200, 600)]},
+         "mapper": {"key": arg1, "returnWrapped": False}, "metadata": pos(1200, 300), "onerror": [ignore(45, 1200, 600)]},
         {"id": 10, "module": "builtin:BasicRouter", "version": 1, "mapper": None, "metadata": pos(1500, 300),
          "routes": [
              {"flow": [tg_send(11, admin, chat, "❓ Kein Kandidat mit der Telegram-ID " + arg1 + " gefunden.",
@@ -508,7 +519,7 @@ def build_c():
              {"flow": [
                  {"id": 15, "module": "datastore:UpdateRecord", "version": 1, "parameters": ds,
                   "filter": flt("/done", [is_candidate, cond(text, "text:startwith", "/done")]),
-                  "mapper": {"key": arg1, "data": record_data(9, {"needs_human_support": False,
+                  "mapper": {"key": arg1, **UPSERT, "data": record_data(9, {"needs_human_support": False,
                                                                   "human_reason": ""})},
                   "metadata": pos(1800, 900), "onerror": [ignore(50, 1800, 1050)]},
                  tg_send(16, admin, chat,
@@ -519,7 +530,7 @@ def build_c():
                  {"id": 17, "module": "datastore:UpdateRecord", "version": 1, "parameters": ds,
                   "filter": flt("/termin", [is_candidate, cond(text, "text:startwith", "/termin"),
                                             cond(rest, "exist")]),
-                  "mapper": {"key": arg1, "data": record_data(9, {
+                  "mapper": {"key": arg1, **UPSERT, "data": record_data(9, {
                       "test_drive_status": "bestätigt: " + rest,
                       "history": ("{{substring(9.history; max(0; length(9.history) - "
                                   + str(CFG["history_keep_chars"]) + "); length(9.history))}}"
@@ -552,7 +563,7 @@ def build_c():
         {"id": 4, "module": "datastore:GetRecord", "version": 1, "parameters": ds,
          "filter": flt("Private Textnachricht", [cond("{{1.message.chat.type}}", "text:equal", "private"),
                                                  cond(text, "exist")]),
-         "mapper": {"key": "admin_{{1.message.from.id}}"}, "metadata": pos(600, 300),
+         "mapper": {"key": "admin_{{1.message.from.id}}", "returnWrapped": False}, "metadata": pos(600, 300),
          "onerror": [ignore(41, 600, 600)]},
         {"id": 5, "module": "builtin:BasicRouter", "version": 1, "mapper": None, "metadata": pos(900, 300),
          "routes": [
@@ -684,6 +695,9 @@ def lint(bp, prompt):
                 errors.append(f"module {m['id']}: unbalanced '{{{{' / '}}}}'")
             for expr in re.findall(r"\{\{(.*?)\}\}", t, flags=re.S):
                 errors += check_expression(expr, f"module {m['id']}")
+                for rx in re.findall(r'(?:^|[(; ])(/[^/"]+/[gimsuy]*)(?=\s*[;)])', expr):
+                    if rx not in SAFE_REGEX:
+                        errors.append(f"module {m['id']}: untested regex {rx} (may break Make's scenario initialization)")
                 for ref in re.findall(r"(?<![\w.\"])(\d+)\.[A-Za-z_]", expr):
                     if int(ref) not in visible:
                         errors.append(f"module {m['id']}: references module {ref}, which does not run before it")

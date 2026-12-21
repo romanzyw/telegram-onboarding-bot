@@ -108,7 +108,8 @@
                 ]
               },
               "mapper": {
-                "key": "admin_{{1.message.from.id}}"
+                "key": "admin_{{1.message.from.id}}",
+                "returnWrapped": false
               },
               "metadata": {
                 "designer": {
@@ -199,7 +200,7 @@
                         "__IMTCONN__": 14184666
                       },
                       "mapper": {
-                        "chatId": "TEAM_CHAT_ID_HIER_EINTRAGEN",
+                        "chatId": "-5203903912",
                         "text": "⚠️ Abgelehnter Zugriff auf den Admin-Bot\nName: {{1.message.from.first_name}} {{1.message.from.last_name}} · @{{ifempty(1.message.from.username; \"–\")}}\nTelegram-ID: {{1.message.from.id}}\nNachricht: {{substring(1.message.text; 0; 60)}}\nFreischalten: im Data Store den Datensatz admin_{{1.message.from.id}} mit record_type = admin anlegen."
                       },
                       "metadata": {
@@ -336,7 +337,7 @@
                               "b": "/status"
                             },
                             {
-                              "a": "{{replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /\\s[\\s\\S]*$/; emptystring)}}",
+                              "a": "{{first(split(trim(substring(1.message.text; length(first(split(1.message.text; space))); length(1.message.text))); space))}}",
                               "o": "notexist"
                             }
                           ],
@@ -352,7 +353,7 @@
                               "b": "/candidate"
                             },
                             {
-                              "a": "{{replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /\\s[\\s\\S]*$/; emptystring)}}",
+                              "a": "{{first(split(trim(substring(1.message.text; length(first(split(1.message.text; space))); length(1.message.text))); space))}}",
                               "o": "notexist"
                             }
                           ],
@@ -368,7 +369,7 @@
                               "b": "/history"
                             },
                             {
-                              "a": "{{replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /\\s[\\s\\S]*$/; emptystring)}}",
+                              "a": "{{first(split(trim(substring(1.message.text; length(first(split(1.message.text; space))); length(1.message.text))); space))}}",
                               "o": "notexist"
                             }
                           ],
@@ -384,7 +385,7 @@
                               "b": "/done"
                             },
                             {
-                              "a": "{{replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /\\s[\\s\\S]*$/; emptystring)}}",
+                              "a": "{{first(split(trim(substring(1.message.text; length(first(split(1.message.text; space))); length(1.message.text))); space))}}",
                               "o": "notexist"
                             }
                           ],
@@ -400,7 +401,7 @@
                               "b": "/termin"
                             },
                             {
-                              "a": "{{replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /\\s[\\s\\S]*$/; emptystring)}}",
+                              "a": "{{first(split(trim(substring(1.message.text; length(first(split(1.message.text; space))); length(1.message.text))); space))}}",
                               "o": "notexist"
                             }
                           ],
@@ -416,7 +417,7 @@
                               "b": "/termin"
                             },
                             {
-                              "a": "{{trim(replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /^\\S+/; emptystring))}}",
+                              "a": "{{trim(substring(trim(substring(1.message.text; length(first(split(1.message.text; space))); length(1.message.text))); length(first(split(trim(substring(1.message.text; length(first(split(1.message.text; space))); length(1.message.text))); space))); length(trim(substring(1.message.text; length(first(split(1.message.text; space))); length(1.message.text))))))}}",
                               "o": "notexist"
                             }
                           ]
@@ -464,7 +465,7 @@
                               "b": "/status"
                             },
                             {
-                              "a": "{{replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /\\s[\\s\\S]*$/; emptystring)}}",
+                              "a": "{{first(split(trim(substring(1.message.text; length(first(split(1.message.text; space))); length(1.message.text))); space))}}",
                               "o": "exist"
                             }
                           ],
@@ -480,7 +481,7 @@
                               "b": "/candidate"
                             },
                             {
-                              "a": "{{replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /\\s[\\s\\S]*$/; emptystring)}}",
+                              "a": "{{first(split(trim(substring(1.message.text; length(first(split(1.message.text; space))); length(1.message.text))); space))}}",
                               "o": "exist"
                             }
                           ],
@@ -496,7 +497,7 @@
                               "b": "/history"
                             },
                             {
-                              "a": "{{replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /\\s[\\s\\S]*$/; emptystring)}}",
+                              "a": "{{first(split(trim(substring(1.message.text; length(first(split(1.message.text; space))); length(1.message.text))); space))}}",
                               "o": "exist"
                             }
                           ],
@@ -512,7 +513,7 @@
                               "b": "/done"
                             },
                             {
-                              "a": "{{replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /\\s[\\s\\S]*$/; emptystring)}}",
+                              "a": "{{first(split(trim(substring(1.message.text; length(first(split(1.message.text; space))); length(1.message.text))); space))}}",
                               "o": "exist"
                             }
                           ],
@@ -528,14 +529,15 @@
                               "b": "/termin"
                             },
                             {
-                              "a": "{{replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /\\s[\\s\\S]*$/; emptystring)}}",
+                              "a": "{{first(split(trim(substring(1.message.text; length(first(split(1.message.text; space))); length(1.message.text))); space))}}",
                               "o": "exist"
                             }
                           ]
                         ]
                       },
                       "mapper": {
-                        "key": "{{replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /\\s[\\s\\S]*$/; emptystring)}}"
+                        "key": "{{first(split(trim(substring(1.message.text; length(first(split(1.message.text; space))); length(1.message.text))); space))}}",
+                        "returnWrapped": false
                       },
                       "metadata": {
                         "designer": {
@@ -582,7 +584,7 @@
                               },
                               "mapper": {
                                 "chatId": "{{1.message.chat.id}}",
-                                "text": "❓ Kein Kandidat mit der Telegram-ID {{replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /\\s[\\s\\S]*$/; emptystring)}} gefunden."
+                                "text": "❓ Kein Kandidat mit der Telegram-ID {{first(split(trim(substring(1.message.text; length(first(split(1.message.text; space))); length(1.message.text))); space))}} gefunden."
                               },
                               "metadata": {
                                 "designer": {
@@ -631,7 +633,7 @@
                               },
                               "mapper": {
                                 "chatId": "{{1.message.chat.id}}",
-                                "text": "👤 {{9.first_name}} {{9.last_name}} · Telegram-ID {{replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /\\s[\\s\\S]*$/; emptystring)}}\nStufe: {{switch(9.stage; \"awaiting_plz\"; \"wartet auf PLZ\"; \"store_selection\"; \"PLZ angegeben, wählt Standort\"; \"registration\"; \"Standort gewählt, Registrierung offen\"; \"app_setup\"; \"Registrierung gemeldet, App-Installation offen\"; \"availability\"; \"App installiert, Verfügbarkeit offen\"; \"handover\"; \"bereit für Probelieferung\"; \"no_store\"; \"kein passender Standort\"; \"not_interested\"; \"kein Interesse\"; ifempty(9.stage; \"unbekannt\"))}}\nHilfe nötig: {{if(9.needs_human_support = true; \"ja\"; if(9.needs_human_support = false; \"nein\"; \"unbekannt\"))}}\nGrund: {{ifempty(9.human_reason; \"–\")}}\nLetzter Kontakt: {{formatDate(9.last_contact_at; \"DD.MM.YYYY HH:mm\"; \"Europe/Berlin\")}}\nMehr: /candidate {{replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /\\s[\\s\\S]*$/; emptystring)}} · /history {{replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /\\s[\\s\\S]*$/; emptystring)}}"
+                                "text": "👤 {{9.first_name}} {{9.last_name}} · Telegram-ID {{first(split(trim(substring(1.message.text; length(first(split(1.message.text; space))); length(1.message.text))); space))}}\nStufe: {{switch(9.stage; \"awaiting_plz\"; \"wartet auf PLZ\"; \"store_selection\"; \"PLZ angegeben, wählt Standort\"; \"registration\"; \"Standort gewählt, Registrierung offen\"; \"app_setup\"; \"Registrierung gemeldet, App-Installation offen\"; \"availability\"; \"App installiert, Verfügbarkeit offen\"; \"handover\"; \"bereit für Probelieferung\"; \"no_store\"; \"kein passender Standort\"; \"not_interested\"; \"kein Interesse\"; ifempty(9.stage; \"unbekannt\"))}}\nHilfe nötig: {{if(9.needs_human_support = true; \"ja\"; if(9.needs_human_support = false; \"nein\"; \"unbekannt\"))}}\nGrund: {{ifempty(9.human_reason; \"–\")}}\nLetzter Kontakt: {{formatDate(9.last_contact_at; \"DD.MM.YYYY HH:mm\"; \"Europe/Berlin\")}}\nMehr: /candidate {{first(split(trim(substring(1.message.text; length(first(split(1.message.text; space))); length(1.message.text))); space))}} · /history {{first(split(trim(substring(1.message.text; length(first(split(1.message.text; space))); length(1.message.text))); space))}}"
                               },
                               "metadata": {
                                 "designer": {
@@ -685,7 +687,7 @@
                               },
                               "mapper": {
                                 "chatId": "{{1.message.chat.id}}",
-                                "text": "👤 {{9.first_name}} {{9.last_name}} · Telegram-ID {{replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /\\s[\\s\\S]*$/; emptystring)}}\nQuelle: {{ifempty(9.source; \"–\")}} · Registrierungs-ID: {{ifempty(9.registration_id; \"–\")}}\nStufe: {{switch(9.stage; \"awaiting_plz\"; \"wartet auf PLZ\"; \"store_selection\"; \"PLZ angegeben, wählt Standort\"; \"registration\"; \"Standort gewählt, Registrierung offen\"; \"app_setup\"; \"Registrierung gemeldet, App-Installation offen\"; \"availability\"; \"App installiert, Verfügbarkeit offen\"; \"handover\"; \"bereit für Probelieferung\"; \"no_store\"; \"kein passender Standort\"; \"not_interested\"; \"kein Interesse\"; ifempty(9.stage; \"unbekannt\"))}}\nPLZ: {{ifempty(9.plz; \"–\")}}\nStandort: {{ifempty(9.selected_store; \"–\")}} · bestätigt: {{if(9.store_confirmed = true; \"ja\"; if(9.store_confirmed = false; \"nein\"; \"unbekannt\"))}}\nRegistrierung: {{ifempty(9.registration_status; \"–\")}} · App installiert: {{if(9.app_installed = true; \"ja\"; if(9.app_installed = false; \"nein\"; \"unbekannt\"))}}\nVerfügbarkeit: {{ifempty(9.availability; \"–\")}}\nProbelieferung: {{ifempty(9.test_drive_status; \"–\")}}\nTelefon: {{ifempty(9.phone; \"–\")}} · E-Mail: {{ifempty(9.email; \"–\")}}\nHilfe nötig: {{if(9.needs_human_support = true; \"ja\"; if(9.needs_human_support = false; \"nein\"; \"unbekannt\"))}} · Grund: {{ifempty(9.human_reason; \"–\")}}\nLetzter Kontakt: {{formatDate(9.last_contact_at; \"DD.MM.YYYY HH:mm\"; \"Europe/Berlin\")}}\nAngaben stammen vom Kandidaten und sind nicht technisch geprüft."
+                                "text": "👤 {{9.first_name}} {{9.last_name}} · Telegram-ID {{first(split(trim(substring(1.message.text; length(first(split(1.message.text; space))); length(1.message.text))); space))}}\nQuelle: {{ifempty(9.source; \"–\")}} · Registrierungs-ID: {{ifempty(9.registration_id; \"–\")}}\nStufe: {{switch(9.stage; \"awaiting_plz\"; \"wartet auf PLZ\"; \"store_selection\"; \"PLZ angegeben, wählt Standort\"; \"registration\"; \"Standort gewählt, Registrierung offen\"; \"app_setup\"; \"Registrierung gemeldet, App-Installation offen\"; \"availability\"; \"App installiert, Verfügbarkeit offen\"; \"handover\"; \"bereit für Probelieferung\"; \"no_store\"; \"kein passender Standort\"; \"not_interested\"; \"kein Interesse\"; ifempty(9.stage; \"unbekannt\"))}}\nPLZ: {{ifempty(9.plz; \"–\")}}\nStandort: {{ifempty(9.selected_store; \"–\")}} · bestätigt: {{if(9.store_confirmed = true; \"ja\"; if(9.store_confirmed = false; \"nein\"; \"unbekannt\"))}}\nRegistrierung: {{ifempty(9.registration_status; \"–\")}} · App installiert: {{if(9.app_installed = true; \"ja\"; if(9.app_installed = false; \"nein\"; \"unbekannt\"))}}\nVerfügbarkeit: {{ifempty(9.availability; \"–\")}}\nProbelieferung: {{ifempty(9.test_drive_status; \"–\")}}\nTelefon: {{ifempty(9.phone; \"–\")}} · E-Mail: {{ifempty(9.email; \"–\")}}\nHilfe nötig: {{if(9.needs_human_support = true; \"ja\"; if(9.needs_human_support = false; \"nein\"; \"unbekannt\"))}} · Grund: {{ifempty(9.human_reason; \"–\")}}\nLetzter Kontakt: {{formatDate(9.last_contact_at; \"DD.MM.YYYY HH:mm\"; \"Europe/Berlin\")}}\nAngaben stammen vom Kandidaten und sind nicht technisch geprüft."
                               },
                               "metadata": {
                                 "designer": {
@@ -739,7 +741,7 @@
                               },
                               "mapper": {
                                 "chatId": "{{1.message.chat.id}}",
-                                "text": "🗂 Verlauf {{9.first_name}} (ID {{replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /\\s[\\s\\S]*$/; emptystring)}}), neueste Nachrichten unten:\n{{ifempty(substring(9.history; max(0; length(9.history) - 3500); length(9.history)); \"(kein Verlauf gespeichert)\")}}"
+                                "text": "🗂 Verlauf {{9.first_name}} (ID {{first(split(trim(substring(1.message.text; length(first(split(1.message.text; space))); length(1.message.text))); space))}}), neueste Nachrichten unten:\n{{ifempty(substring(9.history; max(0; length(9.history) - 3500); length(9.history)); \"(kein Verlauf gespeichert)\")}}"
                               },
                               "metadata": {
                                 "designer": {
@@ -809,7 +811,9 @@
                                 ]
                               },
                               "mapper": {
-                                "key": "{{replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /\\s[\\s\\S]*$/; emptystring)}}",
+                                "key": "{{first(split(trim(substring(1.message.text; length(first(split(1.message.text; space))); length(1.message.text))); space))}}",
+                                "upsert": true,
+                                "overwriteArrays": false,
                                 "data": {
                                   "record_type": "{{9.record_type}}",
                                   "telegram_chat_id": "{{9.telegram_chat_id}}",
@@ -867,7 +871,7 @@
                               },
                               "mapper": {
                                 "chatId": "{{1.message.chat.id}}",
-                                "text": "✅ Erledigt: Hilfe-Markierung für {{9.first_name}} (ID {{replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /\\s[\\s\\S]*$/; emptystring)}}) entfernt."
+                                "text": "✅ Erledigt: Hilfe-Markierung für {{9.first_name}} (ID {{first(split(trim(substring(1.message.text; length(first(split(1.message.text; space))); length(1.message.text))); space))}}) entfernt."
                               },
                               "metadata": {
                                 "designer": {
@@ -917,14 +921,16 @@
                                       "b": "/termin"
                                     },
                                     {
-                                      "a": "{{trim(replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /^\\S+/; emptystring))}}",
+                                      "a": "{{trim(substring(trim(substring(1.message.text; length(first(split(1.message.text; space))); length(1.message.text))); length(first(split(trim(substring(1.message.text; length(first(split(1.message.text; space))); length(1.message.text))); space))); length(trim(substring(1.message.text; length(first(split(1.message.text; space))); length(1.message.text))))))}}",
                                       "o": "exist"
                                     }
                                   ]
                                 ]
                               },
                               "mapper": {
-                                "key": "{{replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /\\s[\\s\\S]*$/; emptystring)}}",
+                                "key": "{{first(split(trim(substring(1.message.text; length(first(split(1.message.text; space))); length(1.message.text))); space))}}",
+                                "upsert": true,
+                                "overwriteArrays": false,
                                 "data": {
                                   "record_type": "{{9.record_type}}",
                                   "telegram_chat_id": "{{9.telegram_chat_id}}",
@@ -942,9 +948,9 @@
                                   "store_confirmed": "{{9.store_confirmed}}",
                                   "app_installed": "{{9.app_installed}}",
                                   "availability": "{{9.availability}}",
-                                  "test_drive_status": "bestätigt: {{trim(replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /^\\S+/; emptystring))}}",
+                                  "test_drive_status": "bestätigt: {{trim(substring(trim(substring(1.message.text; length(first(split(1.message.text; space))); length(1.message.text))); length(first(split(trim(substring(1.message.text; length(first(split(1.message.text; space))); length(1.message.text))); space))); length(trim(substring(1.message.text; length(first(split(1.message.text; space))); length(1.message.text))))))}}",
                                   "stage": "{{9.stage}}",
-                                  "history": "{{substring(9.history; max(0; length(9.history) - 2500); length(9.history))}}\nTeam: Probelieferung bestätigt: {{trim(replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /^\\S+/; emptystring))}}",
+                                  "history": "{{substring(9.history; max(0; length(9.history) - 2500); length(9.history))}}\nTeam: Probelieferung bestätigt: {{trim(substring(trim(substring(1.message.text; length(first(split(1.message.text; space))); length(1.message.text))); length(first(split(trim(substring(1.message.text; length(first(split(1.message.text; space))); length(1.message.text))); space))); length(trim(substring(1.message.text; length(first(split(1.message.text; space))); length(1.message.text))))))}}",
                                   "last_update_id": "{{9.last_update_id}}",
                                   "last_contact_at": "{{9.last_contact_at}}",
                                   "needs_human_support": "{{9.needs_human_support}}",
@@ -981,8 +987,8 @@
                                 "__IMTCONN__": 14184643
                               },
                               "mapper": {
-                                "chatId": "{{ifempty(9.telegram_chat_id; replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /\\s[\\s\\S]*$/; emptystring))}}",
-                                "text": "Gute Nachrichten! Ihre Probelieferung ist bestätigt: {{trim(replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /^\\S+/; emptystring))}}\n\nBei Fragen antworten Sie einfach hier im Chat."
+                                "chatId": "{{ifempty(9.telegram_chat_id; first(split(trim(substring(1.message.text; length(first(split(1.message.text; space))); length(1.message.text))); space)))}}",
+                                "text": "Gute Nachrichten! Ihre Probelieferung ist bestätigt: {{trim(substring(trim(substring(1.message.text; length(first(split(1.message.text; space))); length(1.message.text))); length(first(split(trim(substring(1.message.text; length(first(split(1.message.text; space))); length(1.message.text))); space))); length(trim(substring(1.message.text; length(first(split(1.message.text; space))); length(1.message.text))))))}}\n\nBei Fragen antworten Sie einfach hier im Chat."
                               },
                               "metadata": {
                                 "designer": {
@@ -1033,7 +1039,7 @@
                               },
                               "mapper": {
                                 "chatId": "{{1.message.chat.id}}",
-                                "text": "✅ Probelieferung für {{9.first_name}} eingetragen und dem Kandidaten mitgeteilt: {{trim(replace(trim(replace(1.message.text; /^\\S+/; emptystring)); /^\\S+/; emptystring))}}"
+                                "text": "✅ Probelieferung für {{9.first_name}} eingetragen und dem Kandidaten mitgeteilt: {{trim(substring(trim(substring(1.message.text; length(first(split(1.message.text; space))); length(1.message.text))); length(first(split(trim(substring(1.message.text; length(first(split(1.message.text; space))); length(1.message.text))); space))); length(trim(substring(1.message.text; length(first(split(1.message.text; space))); length(1.message.text))))))}}"
                               },
                               "metadata": {
                                 "designer": {
@@ -1070,7 +1076,9 @@
                       "module": "datastore:SearchRecord",
                       "version": 1,
                       "parameters": {
-                        "datastore": 237010
+                        "datastore": 237010,
+                        "limit": 25,
+                        "continueWhenNoRes": false
                       },
                       "filter": {
                         "name": "/pending",
@@ -1090,7 +1098,6 @@
                         ]
                       },
                       "mapper": {
-                        "limit": 25,
                         "filter": [
                           [
                             {
@@ -1198,7 +1205,9 @@
                       "module": "datastore:SearchRecord",
                       "version": 1,
                       "parameters": {
-                        "datastore": 237010
+                        "datastore": 237010,
+                        "limit": 25,
+                        "continueWhenNoRes": false
                       },
                       "filter": {
                         "name": "/testdrive",
@@ -1218,7 +1227,6 @@
                         ]
                       },
                       "mapper": {
-                        "limit": 25,
                         "filter": [
                           [
                             {

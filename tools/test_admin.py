@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 A = json.loads((ROOT / "scenario-a-fixed.blueprint.json").read_text(encoding="utf-8"))
 C = json.loads((ROOT / "scenario-c-admin.blueprint.json").read_text(encoding="utf-8"))
 ADMIN_CONN, COURIER_CONN = CFG["conn_admin_bot"], CFG["conn_courier_bot"]
-TEAM = "TEAM_CHAT_ID_HIER_EINTRAGEN"
+TEAM = CFG["team_chat_id"]
 RESULTS = []
 
 

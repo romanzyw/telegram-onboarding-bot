@@ -164,7 +164,7 @@ def ev(node, ctx):
     if kind == "path":
         return lookup(ctx, node[1])
     if kind == "kw":
-        return {"emptystring": "", "true": True, "false": False, "now": NOW}[node[1]]
+        return {"emptystring": "", "space": " ", "true": True, "false": False, "now": NOW}[node[1]]
     if kind == "arith":
         a, b = num(ev(node[2], ctx)), num(ev(node[3], ctx))
         return a + b if node[1] == "+" else a - b
@@ -196,7 +196,13 @@ def ev(node, ctx):
                 return js_regex(search[1][0], search[1][1], text, repl)
             return text.replace(to_text(search), repl)
         if name == "length":
+            if isinstance(vals[0], list):
+                return len(vals[0])
             return 0 if vals[0] is None else len(to_text(vals[0]))
+        if name == "split":
+            return to_text(vals[0]).split(to_text(vals[1]))
+        if name == "first":
+            return vals[0][0] if isinstance(vals[0], list) and vals[0] else None
         if name == "substring":
             t = to_text(vals[0])
             return t[int(num(vals[1])):int(num(vals[2]))]
@@ -286,6 +292,12 @@ class Sim:
                 return
             self.ran.append(m["id"])
             mp = m.get("mapper") or {}
+            # Make refuses these modules at run time when a required field is missing.
+            required = {"datastore:GetRecord": ("key", "returnWrapped"),
+                        "datastore:UpdateRecord": ("key", "upsert", "overwriteArrays"),
+                        "datastore:AddRecord": ("overwrite",)}.get(mod, ())
+            missing = [f for f in required if f not in mp]
+            assert not missing, f"module {m['id']} ({mod}) lacks required field(s) {missing}"
             if mod == "datastore:GetRecord":
                 ctx[mid] = dict(self.store.get(to_text(render(mp["key"], ctx)), {}))
             elif mod in ("datastore:AddRecord", "datastore:UpdateRecord"):
@@ -294,7 +306,7 @@ class Sim:
                 self.writes.append((m["id"], key, data))
                 self.store[key] = data
             elif mod == "datastore:SearchRecord":
-                hits = [(k, r) for k, r in self.store.items() if search_matches(r, mp["filter"])][: int(mp["limit"])]
+                hits = [(k, r) for k, r in self.store.items() if search_matches(r, mp["filter"])][: int(m["parameters"]["limit"])]
                 bundles = [({"key": k, "data": r} if self.shape == "nested" else dict(r, key=k)) for k, r in hits]
                 agg = flow[i + 1]
                 assert agg["module"] == "util:TextAggregator" and agg["parameters"]["feeder"] == m["id"]

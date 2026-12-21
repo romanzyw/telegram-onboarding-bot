@@ -32,6 +32,7 @@ CFG = {
     "admin_hook_id": 4336859,        # Telegram webhook of the admin bot: None = choose/create it in Make
     "team_chat_id": "-5203903912",  # group OvO_ondording_admin
     "model": "gemini-3.8-flash",
+    "fallback_model": "gemini-3.6-flash",  # used when the main model fails (e.g. 503 high demand)
     "thinking_level": "low",       # Gemini 3.x: low = quick answers; "" = model default
     "history_keep_chars": 2500,    # old history kept per candidate (1 MB data store limit!)
     "user_text_keep_chars": 500,   # max. characters of one candidate message stored in history
@@ -208,11 +209,52 @@ def candidate_data(overrides):
     return record_data(2, overrides, base)
 
 
+FALLBACK_IDS = {9: 33, 10: 34, 11: 35, 12: 36, 13: 37}
+
+
+def fallback_chain(chain, courier, chat):
+    """Copy of the AI chain (modules 9-13) with new IDs, references and the fallback model."""
+    def renum(obj):
+        if isinstance(obj, str):
+            obj = re.sub(r"(?<![\w.])9\.candidates", "33.candidates", obj)
+            return re.sub(r"(?<![\w.])10\.(?=[a-z_])", "34.", obj)  # module refs only (10.reply), not "# 10. DATA"
+        if isinstance(obj, dict):
+            return {k: renum(v) for k, v in obj.items()}
+        if isinstance(obj, list):
+            return [renum(v) for v in obj]
+        return obj
+    out = []
+    for m in chain:
+        c = {k: (renum(v) if k in ("mapper", "filter") else v) for k, v in m.items() if k != "onerror"}
+        c["id"] = FALLBACK_IDS[m["id"]]
+        x, y = m["metadata"]["designer"]["x"], m["metadata"]["designer"]["y"]
+        c["metadata"] = pos(x, y + 1200)
+        out.append(c)
+    gem, parse, send, upd, notify = out
+    gem.pop("filter", None)
+    gem["mapper"] = dict(gem["mapper"], model=CFG["fallback_model"])
+    gem["onerror"] = [tg_send(38, courier, chat,
+                              "Entschuldigung, gerade gibt es ein technisches Problem. "
+                              "Bitte senden Sie Ihre Nachricht in ein paar Minuten noch einmal.", 900, 2700),
+                      ignore(39, 1200, 2700)]
+    parse["onerror"] = [tg_send(40, courier, chat,
+                                "Entschuldigung, ich konnte Ihre Nachricht gerade nicht richtig verarbeiten. "
+                                "Könnten Sie sie bitte noch einmal senden?", 1200, 3000),
+                        ignore(41, 1500, 3000)]
+    send["onerror"] = [ignore(42, 1500, 3300)]
+    upd["onerror"] = [ignore(43, 1800, 2700)]
+    notify["onerror"] = [ignore(44, 2100, 2700)]
+    return out
+
+
 def build(stores, prompt):
     ds = {"datastore": CFG["datastore_id"]}
     team = CFG["team_chat_id"]
     courier, admin = CFG["conn_courier_bot"], CFG["conn_admin_bot"]
     chat = "{{1.message.chat.id}}"
+    # Data store keys must be text: a key mapped as {{1.message.chat.id}} is saved as a number,
+    # and "Get a record" (which always looks up text) then never finds the record.
+    key = "{{toString(1.message.chat.id)}}"
     matched_now = matched_stores_expr(stores, EFF_PLZ)
 
     state_msg = "\n".join([
@@ -239,7 +281,7 @@ def build(stores, prompt):
     r1 = [{
         "id": 4, "module": "datastore:AddRecord", "version": 1, "parameters": ds,
         "filter": flt("Neuer Kandidat (kein Datensatz)", [cond("{{2.record_type}}", "notexist")]),
-        "mapper": {"key": chat, "overwrite": False, "data": OrderedDict([
+        "mapper": {"key": key, "overwrite": False, "data": OrderedDict([
             ("record_type", "candidate"),
             ("telegram_chat_id", chat),
             ("telegram_user_id", "{{1.message.from.id}}"),
@@ -262,7 +304,7 @@ def build(stores, prompt):
                 flt("/start", [cond("{{1.message.text}}", "text:startwith", "/start"), FRESH]),
                 [ignore(22, 900, 300)]),
         {"id": 6, "module": "datastore:UpdateRecord", "version": 1, "parameters": ds,
-         "mapper": {"key": chat, **UPSERT, "data": candidate_data({
+         "mapper": {"key": key, **UPSERT, "data": candidate_data({
              "source": "{{" + SOURCE_START + "}}",
              "registration_id": "{{" + REG_ID_START + "}}",
              "registration_status": "{{" + REG_STATUS_START + "}}",
@@ -313,10 +355,7 @@ def build(stores, prompt):
                     "contents": [{"role": "user", "parts": [{"type": "text", "text": "{{1.message.text}}"}]}],
                     "generationConfig": gemini_generation_config()},
          "metadata": pos(900, 1200),
-         "onerror": [tg_send(26, courier, chat,
-                             "Entschuldigung, gerade gibt es ein technisches Problem. "
-                             "Bitte senden Sie Ihre Nachricht in ein paar Minuten noch einmal.", 900, 1500),
-                     ignore(27, 1200, 1500)]},
+         "onerror": None},  # filled below: same chain on the fallback model
         {"id": 10, "module": "json:ParseJSON", "version": 1, "parameters": {"type": ""},
          "mapper": {"json": '{{trim(replace(replace(9.candidates[1].content.parts[1].text; "```json"; emptystring); "```"; emptystring))}}'},
          "metadata": pos(1200, 1200),
@@ -326,7 +365,7 @@ def build(stores, prompt):
                      ignore(29, 1500, 1800)]},
         tg_send(11, courier, chat, "{{10.reply}}", 1500, 1200, onerror=[ignore(30, 1500, 2100)]),
         {"id": 12, "module": "datastore:UpdateRecord", "version": 1, "parameters": ds,
-         "mapper": {"key": chat, **UPSERT, "data": candidate_data({
+         "mapper": {"key": key, **UPSERT, "data": candidate_data({
              "phone": "{{ifempty(10.phone; 2.phone)}}",
              "registration_status": ('{{if(2.registration_status = "reported_done"; 2.registration_status; '
                                      'ifempty(10.registration_status; 2.registration_status))}}'),
@@ -351,12 +390,16 @@ def build(stores, prompt):
                 [ignore(32, 2100, 1500)]),
     ]
 
+    # Fallback: if the main model fails (e.g. 503 "high demand"), run the same chain once more
+    # on CFG["fallback_model"]; only if that fails too, the candidate gets the apology message.
+    r4[0]["onerror"] = fallback_chain(r4, courier, chat)
+
     flow = [
         {"id": 1, "module": "telegram:WatchUpdates", "version": 1, "mapper": {},
          "parameters": ({"__IMTHOOK__": CFG["hook_id"]} if CFG["hook_id"] else {}), "metadata": pos(0, 0)},
         {"id": 2, "module": "datastore:GetRecord", "version": 1, "parameters": ds,
          "filter": flt("Private Nachricht", [cond("{{1.message.chat.type}}", "text:equal", "private")]),
-         "mapper": {"key": chat, "returnWrapped": False}, "metadata": pos(300, 0), "onerror": [ignore(20, 300, 300)]},
+         "mapper": {"key": key, "returnWrapped": False}, "metadata": pos(300, 0), "onerror": [ignore(20, 300, 300)]},
         {"id": 3, "module": "builtin:BasicRouter", "version": 1, "mapper": None, "metadata": pos(600, 0),
          "routes": [{"flow": r1}, {"flow": r2}, {"flow": r3}, {"flow": r4}]},
     ]
@@ -630,8 +673,8 @@ def iter_modules(flow, ancestors=()):
     seen = list(ancestors)
     for m in flow:
         yield m, tuple(seen)
-        for h in m.get("onerror", []) or []:
-            yield h, tuple(seen) + (m["id"],)
+        if m.get("onerror"):  # an error route is a flow of its own
+            yield from iter_modules(m["onerror"], tuple(seen) + (m["id"],))
         for r in m.get("routes", []) or []:
             yield from iter_modules(r["flow"], tuple(seen) + (m["id"],))
         seen.append(m["id"])

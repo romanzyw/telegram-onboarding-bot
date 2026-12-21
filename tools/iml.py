@@ -199,6 +199,8 @@ def ev(node, ctx):
             if isinstance(vals[0], list):
                 return len(vals[0])
             return 0 if vals[0] is None else len(to_text(vals[0]))
+        if name == "toString":
+            return to_text(vals[0])
         if name == "split":
             return to_text(vals[0]).split(to_text(vals[1]))
         if name == "first":
@@ -269,8 +271,9 @@ def search_matches(record, ds_filter):
 class Sim:
     """Runs a blueprint flow. Router semantics as in Make: every route whose filter passes runs, in order."""
 
-    def __init__(self, blueprint, store, ai=None, search_shape="nested"):
+    def __init__(self, blueprint, store, ai=None, search_shape="nested", fail_models=()):
         self.bp, self.store, self.ai, self.shape = blueprint, store, ai, search_shape
+        self.fail_models = set(fail_models)  # Gemini models that answer with an error (e.g. 503)
         self.ran, self.sent, self.writes = [], [], []
 
     def run(self, update):
@@ -318,6 +321,9 @@ class Sim:
                 ctx[str(agg["id"])] = {"text": agg["parameters"]["rowSeparator"].join(rows)}
                 self.ran.append(agg["id"])
                 i += 1
+            elif mod == "gemini-ai:createACompletionGeminiPro" and mp["model"] in self.fail_models:
+                self._flow(m.get("onerror") or [], ctx)  # error route; the main flow stops here
+                return
             elif mod == "gemini-ai:createACompletionGeminiPro":
                 ctx[mid] = {"candidates": [{"content": {"role": "model", "parts": [
                     {"text": json.dumps(self.ai, ensure_ascii=False)}]}, "finishReason": "STOP"}]}
@@ -327,6 +333,8 @@ class Sim:
                 self.sent.append({"id": m["id"], "conn": m["parameters"]["__IMTCONN__"],
                                   "chat": to_text(render(mp["chatId"], ctx)),
                                   "text": to_text(render(mp["text"], ctx))})
+            elif mod == "builtin:Ignore":
+                return
             else:
                 raise NotImplementedError(mod)
             i += 1
